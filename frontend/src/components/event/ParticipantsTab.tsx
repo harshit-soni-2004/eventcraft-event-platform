@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   Ban,
   Download,
@@ -65,6 +66,7 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
     onSuccess: (updated) => {
       queryClient.setQueryData(["event", event.id], updated);
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success(`Event status updated to ${updated.status}`);
     },
   });
 
@@ -73,6 +75,7 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
       apiFetch<void>(`/api/events/${event.id}`, { method: "DELETE" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success("Event deleted");
       navigate("/dashboard");
     },
   });

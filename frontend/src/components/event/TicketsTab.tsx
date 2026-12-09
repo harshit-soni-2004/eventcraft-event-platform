@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import type { TicketCapacitySummary, TicketCategoryItem } from "@/types/event";
@@ -63,10 +64,13 @@ export function TicketsTab({ eventId }: { eventId: number }) {
       queryClient.invalidateQueries({ queryKey: ["event", eventId] });
       setSettingsError(null);
       setSettingsSaved(true);
+      toast.success("Capacity settings saved");
       setTimeout(() => setSettingsSaved(false), 2500);
     },
     onError: (err) => {
-      setSettingsError(err instanceof ApiClientError ? err.message : "Failed to save settings");
+      const msg = err instanceof ApiClientError ? err.message : "Failed to save settings";
+      setSettingsError(msg);
+      toast.error(msg);
     },
   });
 
@@ -83,10 +87,13 @@ export function TicketsTab({ eventId }: { eventId: number }) {
       setNewName("");
       setNewQty("50");
       setCatError(null);
+      toast.success("Ticket category added");
       queryClient.invalidateQueries({ queryKey: ["tickets", eventId] });
     },
     onError: (err) => {
-      setCatError(err instanceof ApiClientError ? err.message : "Failed to add category");
+      const msg = err instanceof ApiClientError ? err.message : "Failed to add category";
+      setCatError(msg);
+      toast.error(msg);
     },
   });
 
@@ -99,10 +106,13 @@ export function TicketsTab({ eventId }: { eventId: number }) {
     onSuccess: () => {
       setEditingId(null);
       setCatError(null);
+      toast.success("Ticket category updated");
       queryClient.invalidateQueries({ queryKey: ["tickets", eventId] });
     },
     onError: (err) => {
-      setCatError(err instanceof ApiClientError ? err.message : "Failed to update category");
+      const msg = err instanceof ApiClientError ? err.message : "Failed to update category";
+      setCatError(msg);
+      toast.error(msg);
     },
   });
 
@@ -111,10 +121,13 @@ export function TicketsTab({ eventId }: { eventId: number }) {
       apiFetch<void>(`/api/events/${eventId}/tickets/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       setCatError(null);
+      toast.success("Ticket category deleted");
       queryClient.invalidateQueries({ queryKey: ["tickets", eventId] });
     },
     onError: (err) => {
-      setCatError(err instanceof ApiClientError ? err.message : "Failed to delete category");
+      const msg = err instanceof ApiClientError ? err.message : "Failed to delete category";
+      setCatError(msg);
+      toast.error(msg);
     },
   });
 

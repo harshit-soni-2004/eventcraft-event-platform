@@ -1,18 +1,32 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   ArrowRight,
   Calendar,
+  Copy,
   ExternalLink,
+  Globe,
+  Lock,
   MapPin,
+  MoreVertical,
   Radio,
   Settings,
   Sparkles,
   Ticket,
   Users,
 } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, ApiClientError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import type { DashboardData, EventItem } from "@/types/event";
 import { AppShell } from "@/components/AppShell";
@@ -20,7 +34,7 @@ import { CapacityBar } from "@/components/ui/CapacityBar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TicketCard } from "@/components/ui/TicketCard";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 function formatCountdown(dateStr: string): string {
   const today = new Date();
@@ -57,7 +71,7 @@ function EmptyIllustration({
   return (
     <Card className="rounded-xl">
       <CardContent className="py-12 flex flex-col items-center text-center space-y-3">
-        <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/15 to-violet-500/20 text-indigo-600">
+        <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/15 to-violet-500/20 text-indigo-600 dark:text-indigo-400">
           <div className="absolute inset-0 rounded-2xl bg-indigo-500/20 blur-xl" />
           <Ticket className="relative h-7 w-7" />
         </div>
@@ -78,11 +92,30 @@ function EmptyIllustration({
   );
 }
 
-function DashboardEventCard({ event }: { event: EventItem }) {
+function DashboardEventCard({
+  event,
+  onStatusChange,
+}: {
+  event: EventItem;
+  onStatusChange: (eventId: number, action: "publish" | "close") => void;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  async function copyPublicLink() {
+    const url = `${window.location.origin}/event/${event.slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Public link copied to clipboard");
+    } catch {
+      toast.error("Could not copy link");
+    }
+    setMenuOpen(false);
+  }
+
   return (
-    <div className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between">
+    <div className="group relative overflow-visible rounded-xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between">
       <div>
-        <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900">
+        <div className="relative h-32 w-full overflow-hidden rounded-t-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900">
           {event.bannerUrl && (
             <img
               src={event.bannerUrl}
@@ -90,6 +123,11 @@ function DashboardEventCard({ event }: { event: EventItem }) {
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           )}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent" />
+          <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-md bg-slate-950/70 px-2 py-0.5 text-xs font-medium text-white backdrop-blur">
+            <Calendar className="h-3 w-3 text-indigo-300" />
+            {event.eventDate}
+          </span>
           <div className="absolute top-3 right-3">
             <StatusBadge status={event.status} className="shadow-sm" />
           </div>
@@ -103,17 +141,11 @@ function DashboardEventCard({ event }: { event: EventItem }) {
             <p className="text-xs text-muted-foreground">/event/{event.slug}</p>
           </div>
 
-          <div className="space-y-1.5 text-xs text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
-              <span>{event.eventDate}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
-              <span className="truncate">
-                {event.venue || (event.mode === "ONLINE" ? "Online Event" : "Venue TBD")}
-              </span>
-            </div>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+            <span className="truncate">
+              {event.venue || (event.mode === "ONLINE" ? "Online Event" : "Venue TBD")}
+            </span>
           </div>
 
           <CapacityBar
@@ -123,20 +155,82 @@ function DashboardEventCard({ event }: { event: EventItem }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-border bg-surface-raised/60 px-4 py-3">
+      <div className="flex items-center gap-2 border-t border-border bg-surface-raised/60 px-4 py-3 rounded-b-xl">
         <Link to={`/events/${event.id}`} className="flex-1">
           <Button size="sm" className="w-full">
             <Settings className="mr-1.5 h-3.5 w-3.5" />
             Manage
           </Button>
         </Link>
-        {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
-          <Link to={`/event/${event.slug}`} target="_blank">
-            <Button size="sm" variant="outline" title="View public page">
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
-        )}
+
+        <div className="relative">
+          <Button
+            size="sm"
+            variant="outline"
+            aria-label={`Actions for ${event.name}`}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <MoreVertical className="h-3.5 w-3.5" />
+          </Button>
+
+          {menuOpen && (
+            <div
+              className="absolute right-0 bottom-10 z-30 w-44 rounded-lg border border-border bg-card p-1 shadow-lg text-sm"
+              role="menu"
+            >
+              {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
+                <Link
+                  to={`/event/${event.slug}`}
+                  target="_blank"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-foreground hover:bg-muted"
+                  role="menuitem"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  View page
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={copyPublicLink}
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-foreground hover:bg-muted"
+                role="menuitem"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                Copy link
+              </button>
+              {event.status === "DRAFT" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onStatusChange(event.id, "publish");
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-muted"
+                  role="menuitem"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  Publish
+                </button>
+              )}
+              {event.status === "PUBLISHED" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onStatusChange(event.id, "close");
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-amber-600 dark:text-amber-400 hover:bg-muted"
+                  role="menuitem"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  Close
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -144,11 +238,25 @@ function DashboardEventCard({ event }: { event: EventItem }) {
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
+  const [chartDays, setChartDays] = useState<14 | 30>(14);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => apiFetch<DashboardData>("/api/dashboard"),
+  });
+
+  const quickStatusMutation = useMutation({
+    mutationFn: ({ eventId, action }: { eventId: number; action: "publish" | "close" }) =>
+      apiFetch<EventItem>(`/api/events/${eventId}/${action}`, { method: "POST" }),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      toast.success(`Event is now ${updated.status.toLowerCase()}`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiClientError ? err.message : "Action failed");
+    },
   });
 
   const displayedEvents =
@@ -158,6 +266,11 @@ export function DashboardPage() {
     data?.upcomingEvents
       .slice()
       .sort((a, b) => a.eventDate.localeCompare(b.eventDate))[0] ?? null;
+
+  const chartData = (data?.dailyRegistrations ?? []).slice(-chartDays).map((p) => ({
+    ...p,
+    label: p.date.slice(5),
+  }));
 
   return (
     <AppShell
@@ -172,7 +285,7 @@ export function DashboardPage() {
                 <div key={i} className="h-36 rounded-xl bg-muted animate-pulse" />
               ))}
             </div>
-            <div className="h-44 rounded-xl bg-muted animate-pulse" />
+            <div className="h-56 rounded-xl bg-muted animate-pulse" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-64 rounded-xl bg-muted animate-pulse" />
@@ -333,8 +446,70 @@ export function DashboardPage() {
               />
             )}
 
+            {/* Registrations Over Time Chart */}
+            <Card className="rounded-xl">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <div>
+                  <CardTitle className="text-base">Registrations Over Time</CardTitle>
+                  <p className="text-xs text-muted-foreground">
+                    Daily sign-ups across all your events
+                  </p>
+                </div>
+                <div className="inline-flex rounded-lg border border-border bg-surface-raised p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setChartDays(14)}
+                    className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                      chartDays === 14
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    14 days
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChartDays(30)}
+                    className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                      chartDays === 30
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    30 days
+                  </button>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-2">
+                <div className="h-[220px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={chartData}>
+                      <defs>
+                        <linearGradient id="regGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.15} />
+                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
+                      <Tooltip />
+                      <Area
+                        type="monotone"
+                        dataKey="count"
+                        name="Registrations"
+                        stroke="#6366f1"
+                        strokeWidth={2}
+                        fill="url(#regGradient)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+
             <section id="events" className="space-y-4">
-              <div className="flex items-center justify-between border-b pb-2">
+              <div className="flex items-center justify-between border-b border-border pb-2">
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
@@ -369,7 +544,13 @@ export function DashboardPage() {
               ) : (
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {displayedEvents.map((event) => (
-                    <DashboardEventCard key={event.id} event={event} />
+                    <DashboardEventCard
+                      key={event.id}
+                      event={event}
+                      onStatusChange={(eventId, action) =>
+                        quickStatusMutation.mutate({ eventId, action })
+                      }
+                    />
                   ))}
                 </div>
               )}

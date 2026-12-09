@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import type { EventItem } from "@/types/event";
@@ -82,8 +83,11 @@ export function EventDetailsTab({ event }: { event: EventItem }) {
       queryClient.setQueryData(["event", event.id], updated);
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       setSavedMsg("Event details updated.");
+      toast.success("Event details updated");
     } catch (err) {
-      setServerError(err instanceof ApiClientError ? err.message : "Failed to update event");
+      const msg = err instanceof ApiClientError ? err.message : "Failed to update event";
+      setServerError(msg);
+      toast.error(msg);
     }
   }
 

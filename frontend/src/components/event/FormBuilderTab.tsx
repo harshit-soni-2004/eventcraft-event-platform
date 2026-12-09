@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import type { FieldType, FormFieldItem } from "@/types/event";
@@ -24,6 +25,7 @@ export function FormBuilderTab({ eventId }: { eventId: number }) {
   const queryClient = useQueryClient();
   const [fields, setFields] = useState<FormFieldItem[]>([]);
   const [initialized, setInitialized] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [saveErr, setSaveErr] = useState<string | null>(null);
 
@@ -39,6 +41,16 @@ export function FormBuilderTab({ eventId }: { eventId: number }) {
     }
   }, [data, initialized]);
 
+  useEffect(() => {
+    if (!dirty) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [dirty]);
+
   const saveMutation = useMutation({
     mutationFn: (payload: FormFieldItem[]) =>
       apiFetch<FormFieldItem[]>(`/api/events/${eventId}/form-fields`, {
@@ -52,17 +64,22 @@ export function FormBuilderTab({ eventId }: { eventId: number }) {
       }),
     onSuccess: (updated) => {
       setFields(updated);
+      setDirty(false);
       setSaveErr(null);
       setSaveMsg("Registration form saved.");
+      toast.success("Registration form saved");
       queryClient.setQueryData(["form-fields", eventId], updated);
       setTimeout(() => setSaveMsg(null), 2500);
     },
     onError: (err) => {
-      setSaveErr(err instanceof ApiClientError ? err.message : "Failed to save form");
+      const msg = err instanceof ApiClientError ? err.message : "Failed to save form";
+      setSaveErr(msg);
+      toast.error(msg);
     },
   });
 
   function addField() {
+    setDirty(true);
     setFields((prev) => [
       ...prev,
       {
@@ -77,6 +94,7 @@ export function FormBuilderTab({ eventId }: { eventId: number }) {
   }
 
   function moveField(idx: number, dir: -1 | 1) {
+    setDirty(true);
     setFields((prev) => {
       const next = [...prev];
       const target = idx + dir;
@@ -87,6 +105,7 @@ export function FormBuilderTab({ eventId }: { eventId: number }) {
   }
 
   function updateField(idx: number, patch: Partial<FormFieldItem>) {
+    setDirty(true);
     setFields((prev) => prev.map((f, i) => (i === idx ? { ...f, ...patch } : f)));
   }
 

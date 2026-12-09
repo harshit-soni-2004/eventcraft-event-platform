@@ -3,7 +3,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Loader2, Ticket } from "lucide-react";
+import { AlertCircle, Loader2, Ticket } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import { buildDynamicRegistrationSchema } from "@/lib/dynamicFormSchema";
 import type { PublicEventData, PublicRegistrationResult } from "@/types/event";
@@ -53,18 +53,21 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
     },
   });
 
+  const primaryColor = data.landingPage.theme?.primaryColor || "#2563eb";
+  const totalCapacity =
+    data.tickets.maxRegistrations ??
+    data.tickets.categories.reduce((acc, c) => acc + c.quantity, 0);
+  const remaining = data.tickets.overallRemaining;
+
   if (!data.registrationOpen) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Registration Unavailable</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {data.registrationStatusMessage}
-          </p>
-        </CardContent>
-      </Card>
+      <div className="rounded-xl border border-amber-300 bg-amber-50 p-6 text-amber-950 space-y-2">
+        <div className="flex items-center gap-2 font-semibold">
+          <AlertCircle className="h-5 w-5 text-amber-600" />
+          <span>Registration Unavailable</span>
+        </div>
+        <p className="text-sm text-amber-800">{data.registrationStatusMessage}</p>
+      </div>
     );
   }
 
@@ -86,7 +89,16 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
           }),
         }
       );
-      navigate(`/event/${data.event.slug}/confirmation`, { state: result });
+      navigate(`/event/${data.event.slug}/confirmation`, {
+        state: {
+          ...result,
+          eventDate: data.event.eventDate,
+          startTime: data.event.startTime,
+          endTime: data.event.endTime,
+          venue: data.event.venue,
+          accentColor: primaryColor,
+        },
+      });
     } catch (err) {
       if (err instanceof ApiClientError) {
         setServerError(err.message);
@@ -109,33 +121,54 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
   >;
 
   return (
-    <Card className="shadow-md">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Ticket className="h-5 w-5 text-primary" />
-          Register for {data.event.name}
-        </CardTitle>
-        <p className="text-sm text-muted-foreground">
+    <Card className="shadow-md bg-white text-slate-900 border-slate-200">
+      <CardHeader className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-slate-900">
+            <Ticket className="h-5 w-5" style={{ color: primaryColor }} />
+            Register for {data.event.name}
+          </CardTitle>
+          {remaining != null && (
+            <span
+              className="rounded-full px-3 py-1 text-xs font-semibold text-white"
+              style={{ backgroundColor: primaryColor }}
+            >
+              {remaining} {remaining === 1 ? "seat" : "seats"} left
+            </span>
+          )}
+        </div>
+        {totalCapacity > 0 && (
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${Math.min(100, Math.round((data.tickets.totalRegistered / totalCapacity) * 100))}%`,
+                backgroundColor: primaryColor,
+              }}
+            />
+          </div>
+        )}
+        <p className="text-sm text-slate-600">
           Free admission — select your ticket tier and complete the form below.
         </p>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           {serverError && (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+            <div className="rounded-md border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">
               {serverError}
             </div>
           )}
 
           <div className="space-y-2">
-            <Label>Select Free Ticket *</Label>
+            <Label className="text-slate-800">Select Free Ticket *</Label>
             <div className="grid gap-2 sm:grid-cols-2">
               {data.tickets.categories.map((cat) => {
                 const soldOut = cat.remainingSeats <= 0;
                 return (
                   <label
                     key={cat.id}
-                    className={`flex items-center justify-between rounded-md border p-3 text-sm cursor-pointer ${
+                    className={`flex items-center justify-between rounded-md border border-slate-200 p-3 text-sm cursor-pointer ${
                       soldOut ? "opacity-50 cursor-not-allowed bg-slate-100" : "hover:bg-slate-50"
                     }`}
                   >
@@ -146,9 +179,9 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
                         disabled={soldOut}
                         {...register("ticketCategoryId")}
                       />
-                      <span className="font-medium">{cat.name}</span>
+                      <span className="font-medium text-slate-900">{cat.name}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-slate-500">
                       {soldOut ? "Sold out" : `${cat.remainingSeats} left`}
                     </span>
                   </label>
@@ -156,22 +189,25 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
               })}
             </div>
             {errors.ticketCategoryId && (
-              <p className="text-xs text-destructive">
+              <p className="text-xs text-rose-600">
                 {String(errors.ticketCategoryId.message)}
               </p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="reg-email">Email Address *</Label>
+            <Label htmlFor="reg-email" className="text-slate-800">
+              Email Address *
+            </Label>
             <Input
               id="reg-email"
               type="email"
               placeholder="you@example.com"
+              className="bg-white text-slate-900 border-slate-300"
               {...register("email")}
             />
             {errors.email && (
-              <p className="text-xs text-destructive">{String(errors.email.message)}</p>
+              <p className="text-xs text-rose-600">{String(errors.email.message)}</p>
             )}
           </div>
 
@@ -183,12 +219,17 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
 
             return (
               <div key={key} className="space-y-1.5">
-                <Label htmlFor={`field-${key}`}>
+                <Label htmlFor={`field-${key}`} className="text-slate-800">
                   {field.label} {field.required && "*"}
                 </Label>
 
                 {field.type === "TEXTAREA" && (
-                  <Textarea id={`field-${key}`} rows={3} {...register(fieldPath)} />
+                  <Textarea
+                    id={`field-${key}`}
+                    rows={3}
+                    className="bg-white text-slate-900 border-slate-300"
+                    {...register(fieldPath)}
+                  />
                 )}
 
                 {(field.type === "TEXT" ||
@@ -198,6 +239,7 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
                   field.type === "DATE") && (
                   <Input
                     id={`field-${key}`}
+                    className="bg-white text-slate-900 border-slate-300"
                     type={
                       field.type === "EMAIL"
                         ? "email"
@@ -216,7 +258,7 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
                 {field.type === "DROPDOWN" && (
                   <select
                     id={`field-${key}`}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    className="flex h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
                     {...register(fieldPath)}
                   >
                     <option value="">Select an option...</option>
@@ -231,7 +273,7 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
                 {field.type === "RADIO" && (
                   <div className="space-y-1.5 pt-1">
                     {field.options.map((opt) => (
-                      <label key={opt} className="flex items-center gap-2 text-sm">
+                      <label key={opt} className="flex items-center gap-2 text-sm text-slate-800">
                         <input
                           type="radio"
                           value={opt}
@@ -244,7 +286,7 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
                 )}
 
                 {field.type === "CHECKBOX" && field.options.length === 0 && (
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex items-center gap-2 text-sm text-slate-800">
                     <input type="checkbox" {...register(fieldPath)} />
                     <span>Yes, I agree / confirm</span>
                   </label>
@@ -259,7 +301,7 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
                       return (
                         <div className="space-y-1.5 pt-1">
                           {field.options.map((opt) => (
-                            <label key={opt} className="flex items-center gap-2 text-sm">
+                            <label key={opt} className="flex items-center gap-2 text-sm text-slate-800">
                               <input
                                 type="checkbox"
                                 checked={selected.includes(opt)}
@@ -280,12 +322,18 @@ function RegistrationFormCard({ data }: { data: PublicEventData }) {
                   />
                 )}
 
-                {errMsg && <p className="text-xs text-destructive">{errMsg}</p>}
+                {errMsg && <p className="text-xs text-rose-600">{errMsg}</p>}
               </div>
             );
           })}
 
-          <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            className="w-full text-white"
+            size="lg"
+            style={{ backgroundColor: primaryColor }}
+            disabled={isSubmitting}
+          >
             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Complete Free Registration
           </Button>
@@ -306,20 +354,20 @@ export function PublicEventPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
       </div>
     );
   }
 
   if (isError || !data) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
-        <Card className="max-w-md w-full">
+      <main className="min-h-screen flex items-center justify-center p-4 bg-slate-50 text-slate-900">
+        <Card className="max-w-md w-full bg-white text-slate-900">
           <CardHeader>
             <CardTitle>Event Not Found</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-muted-foreground">
+          <CardContent className="space-y-4 text-sm text-slate-600">
             <p>{error?.message || "This event is not published or does not exist."}</p>
             <Link to="/">
               <Button variant="outline" size="sm">
@@ -332,22 +380,46 @@ export function PublicEventPage() {
     );
   }
 
+  const primaryColor = data.landingPage.theme?.primaryColor || "#2563eb";
+
   return (
-    <LandingRenderer
-      event={data.event}
-      config={data.landingPage}
-      mode="public"
-      immersiveHeroBg={
-        data.landingPage.template === "immersive" ? (
-          <div className="absolute inset-0 z-0">
-            <LazyThreeBackground
-              variant="immersive"
-              primaryColor={data.landingPage.theme?.primaryColor}
-            />
+    <div className="pb-16 md:pb-0">
+      <LandingRenderer
+        event={data.event}
+        config={data.landingPage}
+        mode="public"
+        immersiveHeroBg={
+          data.landingPage.template === "immersive" ? (
+            <div className="absolute inset-0 z-0">
+              <LazyThreeBackground
+                variant="immersive"
+                primaryColor={primaryColor}
+              />
+            </div>
+          ) : undefined
+        }
+        registrationSlot={<RegistrationFormCard data={data} />}
+      />
+
+      {data.registrationOpen && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 flex items-center justify-between shadow-lg">
+          <div className="text-xs text-slate-700">
+            <p className="font-semibold text-slate-900 truncate max-w-[180px]">
+              {data.event.name}
+            </p>
+            <p>
+              {data.tickets.overallRemaining != null
+                ? `${data.tickets.overallRemaining} seats left`
+                : "Free admission"}
+            </p>
           </div>
-        ) : undefined
-      }
-      registrationSlot={<RegistrationFormCard data={data} />}
-    />
+          <a href="#register">
+            <Button size="sm" style={{ backgroundColor: primaryColor }} className="text-white">
+              Register
+            </Button>
+          </a>
+        </div>
+      )}
+    </div>
   );
 }

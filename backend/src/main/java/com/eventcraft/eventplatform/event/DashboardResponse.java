@@ -1,6 +1,7 @@
 package com.eventcraft.eventplatform.event;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 public record DashboardResponse(
@@ -9,7 +10,8 @@ public record DashboardResponse(
         long totalRegistrations,
         List<EventResponse> upcomingEvents,
         List<EventResponse> pastEvents,
-        List<RecentRegistrationDto> recentRegistrations
+        List<RecentRegistrationDto> recentRegistrations,
+        List<DailyRegistrationPoint> dailyRegistrations
 ) {
     public record RecentRegistrationDto(
             Long id,
@@ -19,5 +21,10 @@ public record DashboardResponse(
             String eventName,
             String ticketCategoryName,
             Instant createdAt
+    ) {}
+
+    public record DailyRegistrationPoint(
+            LocalDate date,
+            long count
     ) {}
 }

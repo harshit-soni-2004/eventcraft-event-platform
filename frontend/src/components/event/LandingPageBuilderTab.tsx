@@ -1,14 +1,36 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   ArrowDown,
   ArrowUp,
   Eye,
   EyeOff,
+  GripVertical,
   Loader2,
   Maximize2,
+  Monitor,
   Plus,
   Save,
+  Smartphone,
+  Tablet,
   Trash2,
   X,
 } from "lucide-react";
@@ -36,6 +58,24 @@ const SECTION_LABELS: Record<SectionType, string> = {
   contact: "Contact",
 };
 
+const STARTER_LOOKS = [
+  {
+    name: "Classic",
+    template: "modern",
+    theme: { primaryColor: "#2563eb", backgroundColor: "#ffffff", fontFamily: "Inter, sans-serif" },
+  },
+  {
+    name: "Bold Dark",
+    template: "immersive",
+    theme: { primaryColor: "#6366f1", backgroundColor: "#f8fafc", fontFamily: "Inter, sans-serif" },
+  },
+  {
+    name: "Minimal",
+    template: "modern",
+    theme: { primaryColor: "#0f172a", backgroundColor: "#fafafa", fontFamily: "Georgia, serif" },
+  },
+] as const;
+
 function defaultContentFor(type: SectionType): Record<string, unknown> {
   switch (type) {
     case "about":
@@ -55,6 +95,108 @@ function defaultContentFor(type: SectionType): Record<string, unknown> {
   }
 }
 
+function SortableSectionRow({
+  sec,
+  idx,
+  total,
+  isOpen,
+  onToggleOpen,
+  onMove,
+  onToggleVisible,
+  onRemove,
+  children,
+}: {
+  sec: LandingSection;
+  idx: number;
+  total: number;
+  isOpen: boolean;
+  onToggleOpen: () => void;
+  onMove: (dir: -1 | 1) => void;
+  onToggleVisible: () => void;
+  onRemove: () => void;
+  children: React.ReactNode;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: sec.id });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className="rounded-md border border-border bg-card">
+      <div className="flex items-center justify-between px-2 py-2 gap-1">
+        <button
+          type="button"
+          className="cursor-grab p-1 text-muted-foreground hover:text-foreground"
+          aria-label={`Drag ${SECTION_LABELS[sec.type]} section`}
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          className="text-left text-sm font-medium flex-1 truncate"
+          onClick={onToggleOpen}
+        >
+          {SECTION_LABELS[sec.type]} —{" "}
+          <span className="text-muted-foreground font-normal">
+            {String(sec.content.heading || "Untitled")}
+          </span>
+        </button>
+
+        <div className="flex items-center gap-0.5">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-7 w-7"
+            aria-label="Move section up"
+            onClick={() => onMove(-1)}
+            disabled={idx === 0}
+          >
+            <ArrowUp className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-7 w-7"
+            aria-label="Move section down"
+            onClick={() => onMove(1)}
+            disabled={idx === total - 1}
+          >
+            <ArrowDown className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-7 w-7"
+            aria-label={sec.visible ? "Hide section" : "Show section"}
+            onClick={onToggleVisible}
+          >
+            {sec.visible ? (
+              <Eye className="h-3.5 w-3.5" />
+            ) : (
+              <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
+            )}
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-7 w-7"
+            aria-label="Remove section"
+            onClick={onRemove}
+          >
+            <Trash2 className="h-3.5 w-3.5 text-destructive" />
+          </Button>
+        </div>
+      </div>
+
+      {isOpen && children}
+    </div>
+  );
+}
+
 export function LandingPageBuilderTab({ event }: { event: EventItem }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<LandingPageConfig | null>(null);
@@ -62,8 +204,12 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
   const [newSectionType, setNewSectionType] = useState<SectionType>("schedule");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [fullScreen, setFullScreen] = useState(false);
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["landing-page", event.id],
@@ -95,13 +241,11 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
     onSuccess: (updated) => {
       setDraft(updated);
       setDirty(false);
-      setSaveError(null);
-      setSaveMessage("Landing page saved.");
+      toast.success("Landing page saved");
       queryClient.setQueryData(["landing-page", event.id], updated);
-      setTimeout(() => setSaveMessage(null), 2500);
     },
     onError: (err) => {
-      setSaveError(err instanceof ApiClientError ? err.message : "Failed to save landing page");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to save landing page");
     },
   });
 
@@ -145,6 +289,19 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
     });
   }
 
+  function handleDragEnd(e: DragEndEvent) {
+    const { active, over } = e;
+    if (!over || active.id === over.id || !draft) return;
+    const oldIdx = draft.sections.findIndex((s) => s.id === active.id);
+    const newIdx = draft.sections.findIndex((s) => s.id === over.id);
+    if (oldIdx !== -1 && newIdx !== -1) {
+      updateDraft((prev) => ({
+        ...prev,
+        sections: arrayMove(prev.sections, oldIdx, newIdx),
+      }));
+    }
+  }
+
   function removeSection(id: string) {
     updateDraft((prev) => ({
       ...prev,
@@ -162,7 +319,7 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
   }
 
   if (isLoading || !draft) {
-    return <div className="h-96 rounded-lg bg-slate-200 animate-pulse" />;
+    return <div className="h-96 rounded-xl bg-muted animate-pulse" />;
   }
 
   if (isError) {
@@ -173,20 +330,21 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
     );
   }
 
+  const previewWidthClass =
+    previewDevice === "mobile"
+      ? "max-w-[375px]"
+      : previewDevice === "tablet"
+        ? "max-w-[768px]"
+        : "w-full";
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm">
           {dirty && (
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+            <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-300">
               Unsaved changes
             </span>
-          )}
-          {saveMessage && (
-            <span className="text-xs font-medium text-emerald-700">{saveMessage}</span>
-          )}
-          {saveError && (
-            <span className="text-xs font-medium text-destructive">{saveError}</span>
           )}
         </div>
 
@@ -214,9 +372,37 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
         <div className="lg:col-span-5 space-y-4">
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Theme &amp; Template</CardTitle>
+              <CardTitle className="text-base">Starter Looks &amp; Theme</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-3 gap-2">
+                {STARTER_LOOKS.map((look) => (
+                  <button
+                    key={look.name}
+                    type="button"
+                    onClick={() =>
+                      updateDraft((p) => ({
+                        ...p,
+                        template: look.template,
+                        theme: { ...look.theme },
+                      }))
+                    }
+                    className="rounded-lg border border-border bg-surface-raised p-2 text-left text-xs hover:border-primary transition-colors"
+                  >
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <span
+                        className="h-3 w-3 rounded-full border border-border"
+                        style={{ backgroundColor: look.theme.primaryColor }}
+                      />
+                      <span className="font-semibold text-foreground">{look.name}</span>
+                    </div>
+                    <span className="text-[10px] text-muted-foreground capitalize">
+                      {look.template}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs">Template</Label>
@@ -285,7 +471,7 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
 
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Sections</CardTitle>
+              <CardTitle className="text-base">Sections (drag or arrows to reorder)</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex gap-2">
@@ -306,209 +492,205 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
                 </Button>
               </div>
 
-              <div className="space-y-2">
-                {draft.sections.map((sec, idx) => {
-                  const isOpen = expandedId === sec.id;
-                  return (
-                    <div key={sec.id} className="rounded-md border border-border bg-card">
-                      <div className="flex items-center justify-between px-3 py-2">
-                        <button
-                          type="button"
-                          className="text-left text-sm font-medium flex-1"
-                          onClick={() => setExpandedId(isOpen ? null : sec.id)}
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={draft.sections.map((s) => s.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className="space-y-2">
+                    {draft.sections.map((sec, idx) => {
+                      const isOpen = expandedId === sec.id;
+                      return (
+                        <SortableSectionRow
+                          key={sec.id}
+                          sec={sec}
+                          idx={idx}
+                          total={draft.sections.length}
+                          isOpen={isOpen}
+                          onToggleOpen={() => setExpandedId(isOpen ? null : sec.id)}
+                          onMove={(dir) => moveSection(idx, dir)}
+                          onToggleVisible={() =>
+                            updateDraft((p) => ({
+                              ...p,
+                              sections: p.sections.map((s) =>
+                                s.id === sec.id ? { ...s, visible: !s.visible } : s
+                              ),
+                            }))
+                          }
+                          onRemove={() => removeSection(sec.id)}
                         >
-                          {SECTION_LABELS[sec.type]} —{" "}
-                          <span className="text-muted-foreground font-normal">
-                            {String(sec.content.heading || "Untitled")}
-                          </span>
-                        </button>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-7 w-7"
-                            onClick={() => moveSection(idx, -1)}
-                            disabled={idx === 0}
-                          >
-                            <ArrowUp className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-7 w-7"
-                            onClick={() => moveSection(idx, 1)}
-                            disabled={idx === draft.sections.length - 1}
-                          >
-                            <ArrowDown className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-7 w-7"
-                            onClick={() =>
-                              updateDraft((p) => ({
-                                ...p,
-                                sections: p.sections.map((s) =>
-                                  s.id === sec.id ? { ...s, visible: !s.visible } : s
-                                ),
-                              }))
-                            }
-                          >
-                            {sec.visible ? (
-                              <Eye className="h-3.5 w-3.5" />
-                            ) : (
-                              <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
-                            )}
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-7 w-7"
-                            onClick={() => removeSection(sec.id)}
-                          >
-                            <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                          </Button>
-                        </div>
-                      </div>
-
-                      {isOpen && (
-                        <div className="border-t border-border p-3 space-y-3 text-sm bg-surface-raised/50">
-                          <div className="space-y-1">
-                            <Label className="text-xs">Heading</Label>
-                            <Input
-                              value={String(sec.content.heading || "")}
-                              onChange={(e) =>
-                                updateSectionContent(sec.id, { heading: e.target.value })
-                              }
-                            />
-                          </div>
-
-                          {sec.type === "about" && (
-                            <>
-                              <div className="space-y-1">
-                                <Label className="text-xs">Body</Label>
-                                <Textarea
-                                  rows={3}
-                                  value={String(sec.content.body || "")}
-                                  onChange={(e) =>
-                                    updateSectionContent(sec.id, { body: e.target.value })
-                                  }
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <Label className="text-xs">
-                                  Highlights (comma-separated)
-                                </Label>
-                                <Input
-                                  value={
-                                    Array.isArray(sec.content.highlights)
-                                      ? sec.content.highlights.join(", ")
-                                      : ""
-                                  }
-                                  onChange={(e) =>
-                                    updateSectionContent(sec.id, {
-                                      highlights: e.target.value
-                                        .split(",")
-                                        .map((x) => x.trim())
-                                        .filter(Boolean),
-                                    })
-                                  }
-                                />
-                              </div>
-                            </>
-                          )}
-
-                          {sec.type === "venue" && (
-                            <>
-                              <div className="space-y-1">
-                                <Label className="text-xs">Address / Link</Label>
-                                <Input
-                                  value={String(sec.content.address || "")}
-                                  onChange={(e) =>
-                                    updateSectionContent(sec.id, { address: e.target.value })
-                                  }
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <Label className="text-xs">Directions</Label>
-                                <Textarea
-                                  rows={2}
-                                  value={String(sec.content.directions || "")}
-                                  onChange={(e) =>
-                                    updateSectionContent(sec.id, { directions: e.target.value })
-                                  }
-                                />
-                              </div>
-                            </>
-                          )}
-
-                          {sec.type === "contact" && (
-                            <div className="space-y-2">
+                          <div className="border-t border-border p-3 space-y-3 text-sm bg-surface-raised/50">
+                            <div className="space-y-1">
+                              <Label className="text-xs">Heading</Label>
                               <Input
-                                placeholder="Contact email"
-                                value={String(sec.content.email || "")}
+                                value={String(sec.content.heading || "")}
                                 onChange={(e) =>
-                                  updateSectionContent(sec.id, { email: e.target.value })
-                                }
-                              />
-                              <Input
-                                placeholder="Contact phone"
-                                value={String(sec.content.phone || "")}
-                                onChange={(e) =>
-                                  updateSectionContent(sec.id, { phone: e.target.value })
-                                }
-                              />
-                              <Textarea
-                                rows={2}
-                                placeholder="Note"
-                                value={String(sec.content.note || "")}
-                                onChange={(e) =>
-                                  updateSectionContent(sec.id, { note: e.target.value })
+                                  updateSectionContent(sec.id, { heading: e.target.value })
                                 }
                               />
                             </div>
-                          )}
 
-                          {(sec.type === "schedule" ||
-                            sec.type === "speakers" ||
-                            sec.type === "sponsors" ||
-                            sec.type === "faqs") && (
-                            <ItemsEditor
-                              type={sec.type}
-                              items={
-                                Array.isArray(sec.content.items)
-                                  ? (sec.content.items as Record<string, string>[])
-                                  : []
-                              }
-                              onChange={(items) => updateSectionContent(sec.id, { items })}
-                              onUploadImage={uploadImage}
-                            />
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                            {sec.type === "about" && (
+                              <>
+                                <div className="space-y-1">
+                                  <Label className="text-xs">Body</Label>
+                                  <Textarea
+                                    rows={3}
+                                    value={String(sec.content.body || "")}
+                                    onChange={(e) =>
+                                      updateSectionContent(sec.id, { body: e.target.value })
+                                    }
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="text-xs">
+                                    Highlights (comma-separated)
+                                  </Label>
+                                  <Input
+                                    value={
+                                      Array.isArray(sec.content.highlights)
+                                        ? sec.content.highlights.join(", ")
+                                        : ""
+                                    }
+                                    onChange={(e) =>
+                                      updateSectionContent(sec.id, {
+                                        highlights: e.target.value
+                                          .split(",")
+                                          .map((x) => x.trim())
+                                          .filter(Boolean),
+                                      })
+                                    }
+                                  />
+                                </div>
+                              </>
+                            )}
+
+                            {sec.type === "venue" && (
+                              <>
+                                <div className="space-y-1">
+                                  <Label className="text-xs">Address / Link</Label>
+                                  <Input
+                                    value={String(sec.content.address || "")}
+                                    onChange={(e) =>
+                                      updateSectionContent(sec.id, { address: e.target.value })
+                                    }
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="text-xs">Directions</Label>
+                                  <Textarea
+                                    rows={2}
+                                    value={String(sec.content.directions || "")}
+                                    onChange={(e) =>
+                                      updateSectionContent(sec.id, { directions: e.target.value })
+                                    }
+                                  />
+                                </div>
+                              </>
+                            )}
+
+                            {sec.type === "contact" && (
+                              <div className="space-y-2">
+                                <Input
+                                  placeholder="Contact email"
+                                  value={String(sec.content.email || "")}
+                                  onChange={(e) =>
+                                    updateSectionContent(sec.id, { email: e.target.value })
+                                  }
+                                />
+                                <Input
+                                  placeholder="Contact phone"
+                                  value={String(sec.content.phone || "")}
+                                  onChange={(e) =>
+                                    updateSectionContent(sec.id, { phone: e.target.value })
+                                  }
+                                />
+                                <Textarea
+                                  rows={2}
+                                  placeholder="Note"
+                                  value={String(sec.content.note || "")}
+                                  onChange={(e) =>
+                                    updateSectionContent(sec.id, { note: e.target.value })
+                                  }
+                                />
+                              </div>
+                            )}
+
+                            {(sec.type === "schedule" ||
+                              sec.type === "speakers" ||
+                              sec.type === "sponsors" ||
+                              sec.type === "faqs") && (
+                              <ItemsEditor
+                                type={sec.type}
+                                items={
+                                  Array.isArray(sec.content.items)
+                                    ? (sec.content.items as Record<string, string>[])
+                                    : []
+                                }
+                                onChange={(items) => updateSectionContent(sec.id, { items })}
+                                onUploadImage={uploadImage}
+                              />
+                            )}
+                          </div>
+                        </SortableSectionRow>
+                      );
+                    })}
+                  </div>
+                </SortableContext>
+              </DndContext>
             </CardContent>
           </Card>
         </div>
 
-        <div className="lg:col-span-7">
-          <div className="rounded-lg border border-border overflow-hidden shadow-sm bg-white text-slate-900">
-            <div className="border-b border-border bg-surface-raised px-3 py-1.5 text-xs text-muted-foreground flex items-center justify-between">
+        <div className="lg:col-span-7 space-y-3">
+          <div className="rounded-lg border border-border overflow-hidden shadow-sm bg-surface-raised">
+            <div className="border-b border-border bg-card px-3 py-2 text-xs text-muted-foreground flex items-center justify-between">
               <span>Live Draft Preview</span>
-              <span>/event/{event.slug}</span>
+              <div className="flex items-center gap-1">
+                <Button
+                  size="icon"
+                  variant={previewDevice === "mobile" ? "default" : "ghost"}
+                  className="h-7 w-7"
+                  aria-label="Mobile preview"
+                  onClick={() => setPreviewDevice("mobile")}
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant={previewDevice === "tablet" ? "default" : "ghost"}
+                  className="h-7 w-7"
+                  aria-label="Tablet preview"
+                  onClick={() => setPreviewDevice("tablet")}
+                >
+                  <Tablet className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant={previewDevice === "desktop" ? "default" : "ghost"}
+                  className="h-7 w-7"
+                  aria-label="Desktop preview"
+                  onClick={() => setPreviewDevice("desktop")}
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </div>
-            <div className="max-h-[75vh] overflow-y-auto">
-              <LandingRenderer event={event} config={draft} mode="preview" />
+            <div className="max-h-[75vh] overflow-y-auto p-2 flex justify-center">
+              <div className={`${previewWidthClass} w-full rounded-md overflow-hidden shadow-sm bg-white text-slate-900 transition-all`}>
+                <LandingRenderer event={event} config={draft} mode="preview" />
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       {fullScreen && (
-        <div className="fixed inset-0 z-50 bg-white overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-white text-slate-900 overflow-y-auto">
           <div className="sticky top-0 z-50 flex items-center justify-between border-b bg-slate-900 px-4 py-2 text-white">
             <span className="text-sm font-medium">
               Full-Screen Draft Preview — {event.name}
@@ -568,6 +750,7 @@ function ItemsEditor({
               size="icon"
               variant="ghost"
               className="h-6 w-6"
+              aria-label="Delete item"
               onClick={() => onChange(items.filter((_, i) => i !== idx))}
             >
               <Trash2 className="h-3 w-3 text-destructive" />

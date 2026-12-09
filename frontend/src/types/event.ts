@@ -36,6 +36,11 @@ export interface RecentRegistrationItem {
   createdAt: string;
 }
 
+export interface DailyRegistrationPoint {
+  date: string;
+  count: number;
+}
+
 export interface DashboardData {
   totalEvents: number;
   activeEvents: number;
@@ -43,6 +48,7 @@ export interface DashboardData {
   upcomingEvents: EventItem[];
   pastEvents: EventItem[];
   recentRegistrations: RecentRegistrationItem[];
+  dailyRegistrations: DailyRegistrationPoint[];
 }
 
 export interface TicketCategoryItem {
