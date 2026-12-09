@@ -12,8 +12,9 @@ import { TicketsTab } from "@/components/event/TicketsTab";
 import { LandingPageBuilderTab } from "@/components/event/LandingPageBuilderTab";
 import { FormBuilderTab } from "@/components/event/FormBuilderTab";
 import { ParticipantsTab } from "@/components/event/ParticipantsTab";
+import { EventDetailsTab } from "@/components/event/EventDetailsTab";
 
-type WorkspaceTab = "tickets" | "landing" | "form" | "participants";
+type WorkspaceTab = "details" | "tickets" | "landing" | "form" | "participants";
 
 export function EventWorkspacePage() {
   const { eventId } = useParams();
@@ -106,6 +107,13 @@ export function EventWorkspacePage() {
             <div className="flex flex-wrap gap-2 border-b pb-2">
               <Button
                 size="sm"
+                variant={tab === "details" ? "default" : "ghost"}
+                onClick={() => setTab("details")}
+              >
+                Event Details
+              </Button>
+              <Button
+                size="sm"
                 variant={tab === "tickets" ? "default" : "ghost"}
                 onClick={() => setTab("tickets")}
               >
@@ -134,6 +142,7 @@ export function EventWorkspacePage() {
               </Button>
             </div>
 
+            {tab === "details" && <EventDetailsTab event={event} />}
             {tab === "tickets" && <TicketsTab eventId={event.id} />}
             {tab === "landing" && <LandingPageBuilderTab event={event} />}
             {tab === "form" && <FormBuilderTab eventId={event.id} />}
