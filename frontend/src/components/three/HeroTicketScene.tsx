@@ -50,6 +50,70 @@ function WarmDust({ count }: { count: number }) {
   );
 }
 
+function createRadialGlowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  const grad = ctx.createRadialGradient(128, 128, 8, 128, 128, 126);
+  grad.addColorStop(0, "rgba(168, 85, 247, 0.55)");
+  grad.addColorStop(0.45, "rgba(236, 72, 153, 0.2)");
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function SecondaryFloatingTicket({
+  position,
+  rotation,
+  scale,
+  eventName,
+  dateLine,
+  venueLine,
+  ticketId,
+  accentHex,
+  phase,
+  maxAnisotropy,
+}: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  scale: number;
+  eventName: string;
+  dateLine: string;
+  venueLine: string;
+  ticketId: string;
+  accentHex: string;
+  phase: number;
+  maxAnisotropy: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock, pointer }) => {
+    if (!ref.current) return;
+    const t = clock.getElapsedTime() + phase;
+    ref.current.position.y = position[1] + Math.sin(t * 0.85) * 0.12;
+    ref.current.position.x = position[0] + pointer.x * 0.1;
+  });
+
+  return (
+    <group ref={ref} position={position} rotation={rotation} scale={scale}>
+      <TicketMesh
+        eventName={eventName}
+        dateLine={dateLine}
+        venueLine={venueLine}
+        ticketId={ticketId}
+        accentHex={accentHex}
+        opacity={0.62}
+        emissiveIntensity={0.04}
+        maxAnisotropy={maxAnisotropy}
+        showFoil={false}
+      />
+    </group>
+  );
+}
+
 function TicketStage({
   preset,
   isMobile,
@@ -62,6 +126,9 @@ function TicketStage({
   const { gl, viewport } = useThree();
   const maxAnisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy());
   const scale = Math.min(1.02, Math.max(0.6, viewport.width / 4.2));
+  const glowTex = useMemo(() => createRadialGlowTexture(), []);
+
+  useEffect(() => () => glowTex.dispose(), [glowTex]);
 
   const groupRef = useRef<THREE.Group>(null);
   const shineRef = useRef<THREE.Mesh>(null);
@@ -121,17 +188,46 @@ function TicketStage({
       <directionalLight position={[-4, 4, 5]} intensity={1.2} color="#8b5cf6" />
       <pointLight position={[3.5, -1.5, 2.5]} intensity={1.45} color="#f59e0b" />
 
-      {/* Soft glow plane behind ticket */}
-      <mesh position={[0, 0, -1.2]}>
-        <planeGeometry args={[5.2, 3.0]} />
+      {/* Soft radial glow behind ticket (zero hard edges) */}
+      <mesh position={[0, 0, -1.5]}>
+        <planeGeometry args={[5.4, 4.4]} />
         <meshBasicMaterial
-          color="#a855f7"
+          map={glowTex}
           transparent
-          opacity={0.14}
+          opacity={0.7}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
       </mesh>
+
+      {!isMobile && (
+        <>
+          <SecondaryFloatingTicket
+            position={[-1.45, 0.92, -1.2]}
+            rotation={[0.14, 0.36, -0.14]}
+            scale={0.44 * scale}
+            eventName="Neon Nights"
+            dateLine="CONCERT · AUG 14"
+            venueLine="RED ROCKS"
+            ticketId="NN27-9X4KP"
+            accentHex="#e11d74"
+            phase={0.4}
+            maxAnisotropy={maxAnisotropy}
+          />
+          <SecondaryFloatingTicket
+            position={[1.45, -0.88, -1.9]}
+            rotation={[-0.12, -0.32, 0.16]}
+            scale={0.42 * scale}
+            eventName="TechFest 2027"
+            dateLine="CONFERENCE · MAY 20"
+            venueLine="HALL A"
+            ticketId="TF27-8K3QZ"
+            accentHex="#6366f1"
+            phase={2.2}
+            maxAnisotropy={maxAnisotropy}
+          />
+        </>
+      )}
 
       <Float speed={1.2} rotationIntensity={0.08} floatIntensity={0.25}>
         <group
@@ -152,9 +248,9 @@ function TicketStage({
             ticketId="TF27-8K3QZ"
             dateLine={preset.dateLine}
             venueLine={preset.venueLine}
-            accentHex="#d946ef"
+            accentHex="#6366f1"
             maxAnisotropy={maxAnisotropy}
-            emissiveIntensity={0.18}
+            emissiveIntensity={0.05}
           />
           <mesh ref={shineRef} position={[-1.8, 0, 0.072]} visible={false}>
             <planeGeometry args={[0.45, 1.48]} />

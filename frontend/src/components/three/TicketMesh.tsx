@@ -160,6 +160,41 @@ export function createTicketTexture(
   return texture;
 }
 
+export function createNotchedFaceGeometry(
+  width = 3.16,
+  height = 1.61,
+  radius = 0.15,
+  notchRadius = 0.135
+) {
+  const hw = width / 2;
+  const hh = height / 2;
+  const shape = new THREE.Shape();
+
+  shape.moveTo(-hw + radius, -hh);
+  shape.lineTo(hw - radius, -hh);
+  shape.quadraticCurveTo(hw, -hh, hw, -hh + radius);
+  shape.lineTo(hw, -notchRadius);
+  shape.absarc(hw, 0, notchRadius, -Math.PI / 2, Math.PI / 2, true);
+  shape.lineTo(hw, hh - radius);
+  shape.quadraticCurveTo(hw, hh, hw - radius, hh);
+  shape.lineTo(-hw + radius, hh);
+  shape.quadraticCurveTo(-hw, hh, -hw, hh - radius);
+  shape.lineTo(-hw, notchRadius);
+  shape.absarc(-hw, 0, notchRadius, Math.PI / 2, -Math.PI / 2, true);
+  shape.lineTo(-hw, -hh + radius);
+  shape.quadraticCurveTo(-hw, -hh, -hw + radius, -hh);
+
+  const geo = new THREE.ShapeGeometry(shape, 16);
+  const pos = geo.attributes.position;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uvs[i * 2] = (pos.getX(i) + hw) / width;
+    uvs[i * 2 + 1] = (pos.getY(i) + hh) / height;
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+  return geo;
+}
+
 export function TicketMesh({
   eventName,
   ticketId,
@@ -167,7 +202,7 @@ export function TicketMesh({
   venueLine,
   accentHex = "#6366f1",
   opacity = 1,
-  emissiveIntensity = 0.14,
+  emissiveIntensity = 0.05,
   maxAnisotropy = 8,
   showFoil = true,
 }: {
@@ -182,6 +217,7 @@ export function TicketMesh({
   showFoil?: boolean;
 }) {
   const geometry = useMemo(() => createNotchedTicketGeometry(), []);
+  const faceGeometry = useMemo(() => createNotchedFaceGeometry(), []);
   const texture = useMemo(
     () =>
       createTicketTexture(eventName, ticketId, {
@@ -196,20 +232,21 @@ export function TicketMesh({
   useEffect(() => {
     return () => {
       geometry.dispose();
+      faceGeometry.dispose();
       texture.dispose();
     };
-  }, [geometry, texture]);
+  }, [geometry, faceGeometry, texture]);
 
   return (
     <group>
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshPhysicalMaterial
-          color="#4338ca"
-          roughness={0.35}
-          metalness={0.2}
-          clearcoat={0.85}
-          clearcoatRoughness={0.2}
-          sheen={0.6}
+          color="#1e1b4b"
+          roughness={0.28}
+          metalness={0.45}
+          clearcoat={0.9}
+          clearcoatRoughness={0.15}
+          sheen={0.5}
           sheenColor="#c4b5fd"
           emissive={accentHex}
           emissiveIntensity={emissiveIntensity}
@@ -218,15 +255,14 @@ export function TicketMesh({
         />
       </mesh>
 
-      {/* Main Face */}
-      <mesh position={[0, 0, 0.062]}>
-        <planeGeometry args={[2.94, 1.46]} />
+      {/* Main Notched Face */}
+      <mesh geometry={faceGeometry} position={[0, 0, 0.061]}>
         <meshPhysicalMaterial
           map={texture}
-          roughness={0.35}
+          roughness={0.32}
           metalness={0.08}
-          clearcoat={0.7}
-          clearcoatRoughness={0.22}
+          clearcoat={0.75}
+          clearcoatRoughness={0.18}
           transparent={opacity < 1}
           opacity={opacity}
         />
@@ -234,18 +270,18 @@ export function TicketMesh({
 
       {/* Holographic Foil Strip */}
       {showFoil && (
-        <mesh position={[0.67, 0, 0.065]}>
-          <planeGeometry args={[0.07, 1.44]} />
+        <mesh position={[0.64, 0, 0.064]}>
+          <planeGeometry args={[0.055, 1.5]} />
           <meshPhysicalMaterial
-            color="#a5b4fc"
-            roughness={0.18}
-            metalness={0.65}
+            color="#c4b5fd"
+            roughness={0.15}
+            metalness={0.7}
             iridescence={1}
             iridescenceIOR={1.5}
             iridescenceThicknessRange={[140, 520]}
             clearcoat={1}
             transparent
-            opacity={0.78 * opacity}
+            opacity={0.72 * opacity}
           />
         </mesh>
       )}
