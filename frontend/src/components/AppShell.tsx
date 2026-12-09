@@ -16,6 +16,7 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuroraBackground } from "@/components/ui/AuroraBackground";
 
 interface AppShellProps {
   title: string;
@@ -204,7 +205,8 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
+        <header className="relative isolate sticky top-0 z-30 border-b border-border bg-surface/85 backdrop-blur overflow-hidden">
+          <AuroraBackground intensity="subtle" className="opacity-45" />
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-3 min-w-0">
               <button

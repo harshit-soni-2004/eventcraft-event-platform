@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LazyThreeBackground } from "@/components/three/ThreeCanvasWrapper";
+import { AuroraBackground } from "@/components/ui/AuroraBackground";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -56,10 +56,8 @@ export function LoginPage() {
   }
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4">
-      <div className="absolute inset-0 z-0">
-        <LazyThreeBackground variant="auth" />
-      </div>
+    <main className="relative isolate min-h-screen flex items-center justify-center bg-background p-4">
+      <AuroraBackground intensity="subtle" />
       <Card className="relative z-10 w-full max-w-md shadow-lg">
         <CardHeader className="space-y-1 text-center">
           <Link to="/" className="mx-auto flex items-center gap-2 font-semibold text-lg text-primary">
