@@ -1,38 +1,55 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
-import type { Group } from "three";
+import type { Group, Points } from "three";
+import { TicketMesh } from "./TicketMesh";
 
-function StageShapes() {
+function DriftingParticles({ color = "#818cf8" }: { color?: string }) {
+  const pointsRef = useRef<Points>(null);
+  const positions = useMemo(() => {
+    const arr = new Float32Array(40 * 3);
+    for (let i = 0; i < 40; i++) {
+      arr[i * 3] = (Math.sin(i * 12.9898) * 0.5) * 6;
+      arr[i * 3 + 1] = (Math.cos(i * 78.233) * 0.5) * 4;
+      arr[i * 3 + 2] = -1.5 - (i % 5) * 0.4;
+    }
+    return arr;
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (pointsRef.current) {
+      pointsRef.current.rotation.y = clock.getElapsedTime() * 0.04;
+    }
+  });
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={40}
+          array={positions}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial size={0.06} color={color} transparent opacity={0.65} />
+    </points>
+  );
+}
+
+function InteractiveTicket() {
   const groupRef = useRef<Group>(null);
 
   useFrame(({ pointer }) => {
     if (!groupRef.current) return;
-    groupRef.current.rotation.y += (pointer.x * 0.25 - groupRef.current.rotation.y) * 0.04;
-    groupRef.current.rotation.x += (-pointer.y * 0.15 - groupRef.current.rotation.x) * 0.04;
+    groupRef.current.rotation.y += (pointer.x * 0.35 - 0.15 - groupRef.current.rotation.y) * 0.05;
+    groupRef.current.rotation.x += (-pointer.y * 0.2 + 0.08 - groupRef.current.rotation.x) * 0.05;
   });
 
   return (
     <group ref={groupRef}>
-      <Float speed={1.5} rotationIntensity={0.6} floatIntensity={0.8}>
-        <mesh position={[-2.4, 0.4, -1]}>
-          <icosahedronGeometry args={[0.75, 0]} />
-          <meshStandardMaterial color="#818cf8" roughness={0.35} metalness={0.2} />
-        </mesh>
-      </Float>
-
-      <Float speed={1.2} rotationIntensity={0.8} floatIntensity={0.6}>
-        <mesh position={[2.5, -0.3, -1.2]} rotation={[0.5, 0.4, 0]}>
-          <torusGeometry args={[0.65, 0.2, 16, 32]} />
-          <meshStandardMaterial color="#38bdf8" roughness={0.3} metalness={0.3} />
-        </mesh>
-      </Float>
-
-      <Float speed={1.8} rotationIntensity={0.4} floatIntensity={0.9}>
-        <mesh position={[0.2, 1.3, -2.2]} rotation={[0.2, 0.5, 0.2]}>
-          <boxGeometry args={[1.1, 0.65, 0.12]} />
-          <meshStandardMaterial color="#f472b6" roughness={0.3} metalness={0.25} />
-        </mesh>
+      <Float speed={1.6} rotationIntensity={0.2} floatIntensity={0.45}>
+        <TicketMesh eventName="TechFest 2027" ticketId="TF27-8K3QZ" accentHex="#6366f1" />
       </Float>
     </group>
   );
@@ -40,14 +57,12 @@ function StageShapes() {
 
 export default function HeroScene() {
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [0, 0, 5], fov: 45 }}
-      className="pointer-events-none"
-    >
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[4, 5, 4]} intensity={1.1} />
-      <StageShapes />
+    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 4.4], fov: 42 }}>
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[4, 5, 4]} intensity={1.1} color="#ffffff" />
+      <pointLight position={[-3, -2, 2]} intensity={0.8} color="#818cf8" />
+      <InteractiveTicket />
+      <DriftingParticles />
     </Canvas>
   );
 }

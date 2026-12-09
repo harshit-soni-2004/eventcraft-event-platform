@@ -11,9 +11,15 @@ export function ConfirmationPage() {
   const result = location.state as PublicRegistrationResult | null;
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 p-4">
-      <LazyThreeBackground variant="confirmation" />
-      <Card className="relative z-10 w-full max-w-md shadow-lg text-center">
+    <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4 gap-6">
+      <div className="h-[220px] w-full max-w-md">
+        <LazyThreeBackground
+          variant="confirmation"
+          eventName={result?.eventName}
+          registrationCode={result?.registrationCode}
+        />
+      </div>
+      <Card className="relative z-10 w-full max-w-md shadow-xl text-center">
         <CardHeader className="space-y-2">
           <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
           <CardTitle className="text-2xl">Registration Confirmed!</CardTitle>

@@ -56,8 +56,10 @@ export function LoginPage() {
   }
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-4">
-      <LazyThreeBackground variant="auth" />
+    <main className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4">
+      <div className="absolute inset-0 z-0">
+        <LazyThreeBackground variant="auth" />
+      </div>
       <Card className="relative z-10 w-full max-w-md shadow-lg">
         <CardHeader className="space-y-1 text-center">
           <Link to="/" className="mx-auto flex items-center gap-2 font-semibold text-lg text-primary">

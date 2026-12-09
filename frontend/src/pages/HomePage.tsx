@@ -13,42 +13,51 @@ export function HomePage() {
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white py-20 sm:py-28">
-        <LazyThreeBackground variant="hero" />
-        <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 text-center space-y-6">
-          <span className="inline-block rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-200">
-            No-code Event Pages &amp; Registration
-          </span>
-          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight">
-            Launch unforgettable events in minutes.
-          </h1>
-          <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-300">
-            Design custom landing pages, build dynamic registration forms, manage
-            free ticket capacity, and track attendees from one clean dashboard.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            {user ? (
-              <Link to="/dashboard">
-                <Button size="lg">
-                  Go to Dashboard
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            ) : (
-              <>
-                <Link to="/signup">
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div className="space-y-6 text-center lg:text-left">
+            <span className="inline-block rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-200">
+              No-code Event Pages &amp; Registration
+            </span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
+              Launch unforgettable events in minutes.
+            </h1>
+            <p className="mx-auto lg:mx-0 max-w-xl text-base sm:text-lg text-slate-300">
+              Design custom landing pages, build dynamic registration forms, manage
+              free ticket capacity, and track attendees from one clean dashboard.
+            </p>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              {user ? (
+                <Link to="/dashboard">
                   <Button size="lg">
-                    Start Hosting Free
+                    Go to Dashboard
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
-                <Link to="/login">
-                  <Button size="lg" variant="outline" className="bg-transparent text-white border-white/30 hover:bg-white/10 hover:text-white">
-                    Organization Login
-                  </Button>
-                </Link>
-              </>
-            )}
+              ) : (
+                <>
+                  <Link to="/signup">
+                    <Button size="lg">
+                      Start Hosting Free
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link to="/login">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="bg-transparent text-white border-white/30 hover:bg-white/10 hover:text-white"
+                    >
+                      Organization Login
+                    </Button>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="h-[280px] sm:h-[340px] w-full rounded-2xl border border-white/10 bg-slate-900/40 overflow-hidden">
+            <LazyThreeBackground variant="hero" />
           </div>
         </div>
       </section>

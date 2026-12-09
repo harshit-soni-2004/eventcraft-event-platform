@@ -339,7 +339,12 @@ export function PublicEventPage() {
       mode="public"
       immersiveHeroBg={
         data.landingPage.template === "immersive" ? (
-          <LazyThreeBackground variant="hero" />
+          <div className="absolute inset-0 z-0">
+            <LazyThreeBackground
+              variant="immersive"
+              primaryColor={data.landingPage.theme?.primaryColor}
+            />
+          </div>
         ) : undefined
       }
       registrationSlot={<RegistrationFormCard data={data} />}

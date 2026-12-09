@@ -1,52 +1,106 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float } from "@react-three/drei";
-import type { Mesh } from "three";
+import * as THREE from "three";
+import { TicketMesh } from "./TicketMesh";
 
-function SpinningTicket() {
-  const meshRef = useRef<Mesh>(null);
+function FlippingTicket({
+  eventName,
+  registrationCode,
+  accentColor,
+}: {
+  eventName: string;
+  registrationCode: string;
+  accentColor: string;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const progress = useRef(0);
+
   useFrame((_, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.7;
-    }
+    if (!groupRef.current || progress.current >= 1) return;
+    progress.current = Math.min(1, progress.current + delta * 1.1);
+    const eased = 1 - Math.pow(1 - progress.current, 3);
+    groupRef.current.rotation.y = (1 - eased) * Math.PI * 1.25;
+    groupRef.current.position.y = (1 - eased) * -0.6;
   });
 
   return (
-    <Float speed={1.5} floatIntensity={0.6}>
-      <mesh ref={meshRef} position={[0, 0.2, 0]} rotation={[0.15, 0, 0.08]}>
-        <boxGeometry args={[1.6, 0.9, 0.12]} />
-        <meshStandardMaterial color="#10b981" roughness={0.25} metalness={0.4} />
-      </mesh>
-    </Float>
+    <group ref={groupRef}>
+      <TicketMesh
+        eventName={eventName}
+        ticketId={registrationCode}
+        accentHex={accentColor}
+      />
+    </group>
   );
 }
 
-const CONFETTI_POSITIONS: [number, number, number, string][] = [
-  [-2.2, 1.2, -0.5, "#f59e0b"],
-  [2.1, 1.0, -0.6, "#3b82f6"],
-  [-1.8, -1.1, -0.4, "#ec4899"],
-  [2.0, -1.0, -0.5, "#8b5cf6"],
-  [0.0, 1.6, -0.8, "#14b8a6"],
-];
+function OneTimeConfetti({ accentColor }: { accentColor: string }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const elapsed = useRef(0);
 
-export default function ConfirmationScene() {
+  const pieces = useMemo(() => {
+    const colors = [accentColor, "#f59e0b", "#10b981", "#818cf8"];
+    return Array.from({ length: 24 }, (_, i) => {
+      const angle = (i / 24) * Math.PI * 2;
+      const speed = 1.6 + (i % 4) * 0.45;
+      return {
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed + 1.2,
+        vz: ((i % 3) - 1) * 0.6,
+        color: colors[i % colors.length],
+      };
+    });
+  }, [accentColor]);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+    elapsed.current += delta;
+    if (elapsed.current > 3.2) return;
+
+    const t = elapsed.current;
+    groupRef.current.children.forEach((child, idx) => {
+      const p = pieces[idx];
+      child.position.set(
+        p.vx * t,
+        p.vy * t - 2.2 * t * t,
+        p.vz * t
+      );
+      child.rotation.x += delta * 3;
+      child.rotation.z += delta * 2.5;
+    });
+  });
+
   return (
-    <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [0, 0, 5], fov: 45 }}
-      className="pointer-events-none"
-    >
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[4, 5, 4]} intensity={1.0} />
-      <SpinningTicket />
-      {CONFETTI_POSITIONS.map(([x, y, z, color], idx) => (
-        <Float key={idx} speed={1.8 + idx * 0.2} floatIntensity={0.8}>
-          <mesh position={[x, y, z]}>
-            <octahedronGeometry args={[0.16, 0]} />
-            <meshStandardMaterial color={color} roughness={0.3} />
-          </mesh>
-        </Float>
+    <group ref={groupRef}>
+      {pieces.map((p, i) => (
+        <mesh key={i} position={[0, 0, 0.2]}>
+          <planeGeometry args={[0.12, 0.08]} />
+          <meshBasicMaterial color={p.color} side={THREE.DoubleSide} />
+        </mesh>
       ))}
+    </group>
+  );
+}
+
+export default function ConfirmationScene({
+  eventName = "EventCraft Pass",
+  registrationCode = "EV27-CONFIRMED",
+  accentColor = "#10b981",
+}: {
+  eventName?: string;
+  registrationCode?: string;
+  accentColor?: string;
+}) {
+  return (
+    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 4.4], fov: 42 }} className="pointer-events-none">
+      <ambientLight intensity={0.75} />
+      <directionalLight position={[4, 5, 4]} intensity={1.1} />
+      <FlippingTicket
+        eventName={eventName}
+        registrationCode={registrationCode}
+        accentColor={accentColor}
+      />
+      <OneTimeConfetti accentColor={accentColor} />
     </Canvas>
   );
 }
