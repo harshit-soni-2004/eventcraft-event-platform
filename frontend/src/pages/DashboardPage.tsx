@@ -36,6 +36,13 @@ import { TicketCard } from "@/components/ui/TicketCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+function getGreetingTime(): string {
+  const hr = new Date().getHours();
+  if (hr < 12) return "Good morning";
+  if (hr < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 function formatCountdown(dateStr: string): string {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -113,7 +120,7 @@ function DashboardEventCard({
   }
 
   return (
-    <div className="group relative overflow-visible rounded-xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between">
+    <div className="glass-card group relative overflow-visible rounded-2xl shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between">
       <div>
         <div className="relative h-32 w-full overflow-hidden rounded-t-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900">
           {event.bannerUrl && (
@@ -274,8 +281,8 @@ export function DashboardPage() {
 
   return (
     <AppShell
-      title={`Welcome back, ${user?.name ?? "Organizer"}`}
-      subtitle="Here is what is happening across your events today."
+      title={`${getGreetingTime()}, ${user?.name ?? "Organizer"}`}
+      subtitle="Here is how your events and registrations are pacing."
     >
       <div className="space-y-8">
         {isLoading && (
@@ -381,7 +388,7 @@ export function DashboardPage() {
             </div>
 
             {nextEvent ? (
-              <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+              <div className="glass-card overflow-hidden rounded-2xl shadow-sm">
                 <div className="grid md:grid-cols-12">
                   <div className="md:col-span-4 relative min-h-[160px] bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900">
                     {nextEvent.bannerUrl && (
@@ -447,7 +454,7 @@ export function DashboardPage() {
             )}
 
             {/* Registrations Over Time Chart */}
-            <Card className="rounded-xl">
+            <Card className="glass-card rounded-2xl border-0">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <div>
                   <CardTitle className="text-base">Registrations Over Time</CardTitle>

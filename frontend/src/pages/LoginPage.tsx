@@ -3,14 +3,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CalendarDays, Loader2 } from "lucide-react";
+import { ArrowRight, CalendarDays, Loader2, Lock, Mail } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiClientError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AuroraBackground } from "@/components/ui/AuroraBackground";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { OnboardingHero } from "@/components/auth/OnboardingHero";
 
 const loginSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -25,7 +25,9 @@ export function LoginPage() {
   const location = useLocation();
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || "/dashboard";
+  const from =
+    (location.state as { from?: { pathname: string } })?.from?.pathname ||
+    "/dashboard";
 
   const {
     register,
@@ -56,67 +58,97 @@ export function LoginPage() {
   }
 
   return (
-    <main className="relative isolate min-h-screen flex items-center justify-center bg-background p-4">
-      <AuroraBackground intensity="subtle" />
-      <Card className="relative z-10 w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-1 text-center">
-          <Link to="/" className="mx-auto flex items-center gap-2 font-semibold text-lg text-primary">
-            <CalendarDays className="h-6 w-6" />
-            <span>EventCraft</span>
-          </Link>
-          <CardTitle className="text-2xl">Welcome back</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Sign in to manage your organization&apos;s events
-          </p>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {serverError && (
-              <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-                {serverError}
-              </div>
-            )}
+    <main className="ambient-canvas min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <div className="glass-card w-full max-w-[1120px] rounded-3xl p-4 sm:p-5 grid gap-6 lg:grid-cols-[1.15fr_1fr] items-stretch">
+        <div className="hidden lg:block">
+          <OnboardingHero />
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="org@eventcraft.dev"
-                {...register("email")}
-              />
-              {errors.email && (
-                <p className="text-xs text-destructive">{errors.email.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                {...register("password")}
-              />
-              {errors.password && (
-                <p className="text-xs text-destructive">{errors.password.message}</p>
-              )}
-            </div>
-
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Log in
-            </Button>
-          </form>
-
-          <p className="mt-4 text-center text-sm text-muted-foreground">
-            New organization?{" "}
-            <Link to="/signup" className="font-medium text-primary hover:underline">
-              Create an account
+        <section className="flex flex-col justify-center px-3 py-6 sm:px-8">
+          <div className="flex items-center justify-between mb-6">
+            <Link
+              to="/"
+              className="flex items-center gap-2 font-display font-bold text-base text-foreground lg:invisible"
+            >
+              <CalendarDays className="h-5 w-5 text-primary" />
+              <span>EventCraft</span>
             </Link>
-          </p>
-        </CardContent>
-      </Card>
+            <ThemeToggle compact />
+          </div>
+
+          <div className="mx-auto w-full max-w-md space-y-6">
+            <header className="space-y-1.5">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-primary">
+                Welcome Back
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
+                Sign in to EventCraft
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Manage your events, customize landing pages, and track attendees.
+              </p>
+            </header>
+
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              {serverError && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                  {serverError}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="email">Email Address</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="email"
+                    type="email"
+                    className="pl-9"
+                    placeholder="org@eventcraft.dev"
+                    {...register("email")}
+                  />
+                </div>
+                {errors.email && (
+                  <p className="text-xs text-destructive">{errors.email.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="password"
+                    type="password"
+                    className="pl-9"
+                    placeholder="••••••••"
+                    {...register("password")}
+                  />
+                </div>
+                {errors.password && (
+                  <p className="text-xs text-destructive">{errors.password.message}</p>
+                )}
+              </div>
+
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <ArrowRight className="mr-2 h-4 w-4" />
+                )}
+                Sign in
+              </Button>
+            </form>
+
+            <p className="text-center text-sm text-muted-foreground">
+              New organization?{" "}
+              <Link to="/signup" className="font-semibold text-primary hover:underline">
+                Create an account
+              </Link>
+            </p>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
