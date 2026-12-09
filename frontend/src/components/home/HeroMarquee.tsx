@@ -147,7 +147,7 @@ export function HeroMarquee() {
 
       {/* Desktop: 2-Column Tilted Vertical Marquee */}
       <div
-        className="group relative hidden md:block ml-auto w-full max-w-[580px] h-[580px] lg:h-[620px] overflow-hidden lg:translate-x-8"
+        className="group relative hidden md:block ml-auto w-full max-w-[620px] h-[580px] lg:h-[620px] overflow-hidden lg:translate-x-6"
         style={{
           maskImage:
             "linear-gradient(to bottom, transparent, black 12%, black 88%, transparent)",
@@ -155,7 +155,7 @@ export function HeroMarquee() {
             "linear-gradient(to bottom, transparent, black 12%, black 88%, transparent)",
         }}
       >
-        <div className="grid grid-cols-2 gap-4 px-5 -rotate-6 -skew-y-2 scale-[0.92]">
+        <div className="grid grid-cols-2 gap-4 px-12 -rotate-6 -skew-y-2 scale-[0.94]">
           <div className="space-y-4 marquee-animate group-hover:[animation-play-state:paused] [animation:marquee-up_44s_linear_infinite]">
             {[...COL_A, ...COL_A].map((photo, idx) => (
               <MarqueeCard key={`a-${photo.id}-${idx}`} photo={photo} />
