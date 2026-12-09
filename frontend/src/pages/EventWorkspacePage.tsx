@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { TicketsTab } from "@/components/event/TicketsTab";
 import { LandingPageBuilderTab } from "@/components/event/LandingPageBuilderTab";
 import { FormBuilderTab } from "@/components/event/FormBuilderTab";
+import { ParticipantsTab } from "@/components/event/ParticipantsTab";
 
 type WorkspaceTab = "tickets" | "landing" | "form" | "participants";
 
@@ -136,13 +137,7 @@ export function EventWorkspacePage() {
             {tab === "tickets" && <TicketsTab eventId={event.id} />}
             {tab === "landing" && <LandingPageBuilderTab event={event} />}
             {tab === "form" && <FormBuilderTab eventId={event.id} />}
-            {tab === "participants" && (
-              <Card>
-                <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                  Participants &amp; Event Actions coming in Slice 6.
-                </CardContent>
-              </Card>
-            )}
+            {tab === "participants" && <ParticipantsTab event={event} />}
           </>
         )}
       </main>

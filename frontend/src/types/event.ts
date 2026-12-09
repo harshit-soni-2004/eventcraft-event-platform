@@ -130,3 +130,21 @@ export interface PublicRegistrationResult {
   email: string;
   createdAt: string;
 }
+
+export interface ParticipantItem {
+  id: number;
+  registrationCode: string;
+  email: string;
+  ticketCategoryId: number;
+  ticketCategoryName: string;
+  answers: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface PagedParticipants {
+  items: ParticipantItem[];
+  page: number;
+  size: number;
+  totalItems: number;
+  totalPages: number;
+}

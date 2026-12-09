@@ -10,4 +10,5 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     long countByTicketCategoryId(Long ticketCategoryId);
     boolean existsByEventIdAndEmailIgnoreCase(Long eventId, String email);
     List<Registration> findTop10ByEventOrgIdOrderByCreatedAtDesc(Long orgId);
+    List<Registration> findByEventIdOrderByCreatedAtDesc(Long eventId);
 }
