@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Globe } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { EventItem } from "@/types/event";
 import { Navbar } from "@/components/Navbar";
@@ -10,18 +10,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { TicketsTab } from "@/components/event/TicketsTab";
 import { LandingPageBuilderTab } from "@/components/event/LandingPageBuilderTab";
+import { FormBuilderTab } from "@/components/event/FormBuilderTab";
 
 type WorkspaceTab = "tickets" | "landing" | "form" | "participants";
 
 export function EventWorkspacePage() {
   const { eventId } = useParams();
   const id = Number(eventId);
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState<WorkspaceTab>("tickets");
 
   const { data: event, isLoading, isError, error } = useQuery({
     queryKey: ["event", id],
     queryFn: () => apiFetch<EventItem>(`/api/events/${id}`),
     enabled: Number.isFinite(id),
+  });
+
+  const publishMutation = useMutation({
+    mutationFn: (action: "publish" | "unpublish") =>
+      apiFetch<EventItem>(`/api/events/${id}/${action}`, { method: "POST" }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(["event", id], updated);
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
   });
 
   return (
@@ -59,14 +70,36 @@ export function EventWorkspacePage() {
                 </p>
               </div>
 
-              {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
-                <Link to={`/event/${event.slug}`} target="_blank">
-                  <Button variant="outline" size="sm">
-                    <ExternalLink className="mr-1.5 h-4 w-4" />
-                    Public Page
+              <div className="flex items-center gap-2">
+                {event.status === "DRAFT" && (
+                  <Button
+                    size="sm"
+                    onClick={() => publishMutation.mutate("publish")}
+                    disabled={publishMutation.isPending}
+                  >
+                    <Globe className="mr-1.5 h-4 w-4" />
+                    Publish Event
                   </Button>
-                </Link>
-              )}
+                )}
+                {event.status === "PUBLISHED" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => publishMutation.mutate("unpublish")}
+                    disabled={publishMutation.isPending}
+                  >
+                    Unpublish
+                  </Button>
+                )}
+                {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
+                  <Link to={`/event/${event.slug}`} target="_blank">
+                    <Button variant="outline" size="sm">
+                      <ExternalLink className="mr-1.5 h-4 w-4" />
+                      Public Page
+                    </Button>
+                  </Link>
+                )}
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2 border-b pb-2">
@@ -102,13 +135,7 @@ export function EventWorkspacePage() {
 
             {tab === "tickets" && <TicketsTab eventId={event.id} />}
             {tab === "landing" && <LandingPageBuilderTab event={event} />}
-            {tab === "form" && (
-              <Card>
-                <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                  Form Builder coming in Slice 5.
-                </CardContent>
-              </Card>
-            )}
+            {tab === "form" && <FormBuilderTab eventId={event.id} />}
             {tab === "participants" && (
               <Card>
                 <CardContent className="py-10 text-center text-sm text-muted-foreground">

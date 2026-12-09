@@ -7,6 +7,8 @@ import { SignupPage } from "@/pages/SignupPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { CreateEventPage } from "@/pages/CreateEventPage";
 import { EventWorkspacePage } from "@/pages/EventWorkspacePage";
+import { PublicEventPage } from "@/pages/PublicEventPage";
+import { ConfirmationPage } from "@/pages/ConfirmationPage";
 
 export default function App() {
   return (
@@ -15,6 +17,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/event/:slug" element={<PublicEventPage />} />
+        <Route path="/event/:slug/confirmation" element={<ConfirmationPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/events/new" element={<CreateEventPage />} />

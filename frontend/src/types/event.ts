@@ -91,3 +91,42 @@ export interface LandingPageConfig {
   sections: LandingSection[];
   updatedAt?: string;
 }
+
+export type FieldType =
+  | "TEXT"
+  | "TEXTAREA"
+  | "EMAIL"
+  | "PHONE"
+  | "NUMBER"
+  | "DROPDOWN"
+  | "RADIO"
+  | "CHECKBOX"
+  | "DATE";
+
+export interface FormFieldItem {
+  id?: number;
+  label: string;
+  type: FieldType;
+  required: boolean;
+  options: string[];
+  sortOrder: number;
+  validation: Record<string, unknown>;
+}
+
+export interface PublicEventData {
+  event: EventItem;
+  landingPage: LandingPageConfig;
+  formFields: FormFieldItem[];
+  tickets: TicketCapacitySummary;
+  registrationOpen: boolean;
+  registrationStatusMessage: string;
+}
+
+export interface PublicRegistrationResult {
+  registrationCode: string;
+  eventName: string;
+  eventSlug: string;
+  ticketCategoryName: string;
+  email: string;
+  createdAt: string;
+}
