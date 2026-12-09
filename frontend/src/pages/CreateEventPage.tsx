@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import type { EventItem } from "@/types/event";
-import { Navbar } from "@/components/Navbar";
+import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -108,16 +108,11 @@ export function CreateEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
-
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">Create New Event</h1>
-          <p className="text-sm text-muted-foreground">
-            Step {step + 1} of {STEPS.length}: {STEPS[step]}
-          </p>
-        </div>
+    <AppShell
+      title="Create New Event"
+      subtitle={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
+    >
+      <div className="mx-auto max-w-3xl space-y-6">
 
         <div className="grid grid-cols-5 gap-2">
           {STEPS.map((label, idx) => (
@@ -352,7 +347,7 @@ export function CreateEventPage() {
             </form>
           </CardContent>
         </Card>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

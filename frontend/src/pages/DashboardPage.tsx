@@ -2,89 +2,148 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import {
+  ArrowRight,
   Calendar,
   ExternalLink,
   MapPin,
-  Plus,
+  Radio,
   Settings,
+  Sparkles,
   Ticket,
   Users,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import type { DashboardData, EventItem, EventStatus } from "@/types/event";
-import { Navbar } from "@/components/Navbar";
-import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/context/AuthContext";
+import type { DashboardData, EventItem } from "@/types/event";
+import { AppShell } from "@/components/AppShell";
+import { CapacityBar } from "@/components/ui/CapacityBar";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { TicketCard } from "@/components/ui/TicketCard";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
-function statusBadgeVariant(status: EventStatus) {
-  switch (status) {
-    case "PUBLISHED":
-      return "success";
-    case "DRAFT":
-      return "secondary";
-    case "CLOSED":
-      return "warning";
-    case "CANCELLED":
-      return "destructive";
-  }
+function formatCountdown(dateStr: string): string {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(`${dateStr}T00:00:00`);
+  const diffDays = Math.round((target.getTime() - today.getTime()) / 86_400_000);
+  if (diffDays <= 0) return "Today";
+  if (diffDays === 1) return "Tomorrow";
+  return `in ${diffDays} days`;
 }
 
-function EventCard({ event }: { event: EventItem }) {
-  return (
-    <Card className="flex flex-col justify-between">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="space-y-1">
-            <CardTitle className="text-base">{event.name}</CardTitle>
-            <p className="text-xs text-muted-foreground">/event/{event.slug}</p>
-          </div>
-          <Badge variant={statusBadgeVariant(event.status)}>{event.status}</Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm">
-        <div className="space-y-1 text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 shrink-0" />
-            <span>{event.eventDate}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0" />
-            <span className="truncate">
-              {event.venue || (event.mode === "ONLINE" ? "Online Event" : "TBD")}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 shrink-0" />
-            <span>
-              {event.registrationCount} registration
-              {event.registrationCount === 1 ? "" : "s"}
-              {event.maxRegistrations ? ` / ${event.maxRegistrations}` : ""}
-            </span>
-          </div>
-        </div>
+function formatRelativeTime(iso: string): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 60) return "just now";
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
 
-        <div className="flex flex-wrap gap-2 pt-2">
-          <Link to={`/events/${event.id}`} className="flex-1">
-            <Button size="sm" variant="default" className="w-full">
-              <Settings className="mr-1.5 h-3.5 w-3.5" />
-              Manage
+function EmptyIllustration({
+  title,
+  description,
+  ctaLabel,
+  ctaTo,
+}: {
+  title: string;
+  description: string;
+  ctaLabel?: string;
+  ctaTo?: string;
+}) {
+  return (
+    <Card className="rounded-xl">
+      <CardContent className="py-12 flex flex-col items-center text-center space-y-3">
+        <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/15 to-violet-500/20 text-indigo-600">
+          <div className="absolute inset-0 rounded-2xl bg-indigo-500/20 blur-xl" />
+          <Ticket className="relative h-7 w-7" />
+        </div>
+        <div className="space-y-1 max-w-sm">
+          <p className="font-display font-semibold text-slate-900">{title}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+        {ctaLabel && ctaTo && (
+          <Link to={ctaTo} className="pt-1">
+            <Button size="sm">
+              {ctaLabel}
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>
           </Link>
-          {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
-            <Link to={`/event/${event.slug}`} target="_blank">
-              <Button size="sm" variant="outline" title="View public page">
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          )}
-        </div>
+        )}
       </CardContent>
     </Card>
   );
 }
 
+function DashboardEventCard({ event }: { event: EventItem }) {
+  return (
+    <div className="group overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between">
+      <div>
+        <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900">
+          {event.bannerUrl && (
+            <img
+              src={event.bannerUrl}
+              alt={event.name}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          )}
+          <div className="absolute top-3 right-3">
+            <StatusBadge status={event.status} className="shadow-sm" />
+          </div>
+        </div>
+
+        <div className="p-4 space-y-3">
+          <div>
+            <h3 className="font-display font-semibold text-base text-slate-900 line-clamp-1">
+              {event.name}
+            </h3>
+            <p className="text-xs text-muted-foreground">/event/{event.slug}</p>
+          </div>
+
+          <div className="space-y-1.5 text-xs text-slate-600">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+              <span>{event.eventDate}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+              <span className="truncate">
+                {event.venue || (event.mode === "ONLINE" ? "Online Event" : "Venue TBD")}
+              </span>
+            </div>
+          </div>
+
+          <CapacityBar
+            registered={event.registrationCount}
+            max={event.maxRegistrations}
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 border-t bg-slate-50/70 px-4 py-3">
+        <Link to={`/events/${event.id}`} className="flex-1">
+          <Button size="sm" className="w-full">
+            <Settings className="mr-1.5 h-3.5 w-3.5" />
+            Manage
+          </Button>
+        </Link>
+        {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
+          <Link to={`/event/${event.slug}`} target="_blank">
+            <Button size="sm" variant="outline" title="View public page">
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Button>
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function DashboardPage() {
+  const { user } = useAuth();
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
 
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -95,39 +154,35 @@ export function DashboardPage() {
   const displayedEvents =
     tab === "upcoming" ? data?.upcomingEvents ?? [] : data?.pastEvents ?? [];
 
+  const nextEvent =
+    data?.upcomingEvents
+      .slice()
+      .sort((a, b) => a.eventDate.localeCompare(b.eventDate))[0] ?? null;
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
-
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Organization Dashboard</h1>
-            <p className="text-sm text-muted-foreground">
-              Track your events, ticket capacity, and recent registrations.
-            </p>
-          </div>
-          <Link to="/events/new">
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Create Event
-            </Button>
-          </Link>
-        </div>
-
+    <AppShell
+      title={`Welcome back, ${user?.name ?? "Organizer"}`}
+      subtitle="Here is what is happening across your events today."
+    >
+      <div className="space-y-8">
         {isLoading && (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-28 rounded-lg bg-slate-200 animate-pulse" />
+                <div key={i} className="h-36 rounded-xl bg-slate-200 animate-pulse" />
               ))}
             </div>
-            <div className="h-64 rounded-lg bg-slate-200 animate-pulse" />
+            <div className="h-44 rounded-xl bg-slate-200 animate-pulse" />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-64 rounded-xl bg-slate-200 animate-pulse" />
+              ))}
+            </div>
           </div>
         )}
 
         {isError && (
-          <Card className="border-destructive/40">
+          <Card className="border-destructive/40 rounded-xl">
             <CardContent className="pt-6 flex flex-col items-center gap-3 text-center">
               <p className="text-sm text-destructive">
                 Failed to load dashboard: {error.message}
@@ -142,134 +197,247 @@ export function DashboardPage() {
         {data && (
           <>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Total Events
-                  </CardTitle>
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold">{data.totalEvents}</div>
-                </CardContent>
-              </Card>
+              <TicketCard
+                top={
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Total Events
+                      </p>
+                      <p className="mt-1 font-display text-3xl font-bold text-slate-900">
+                        {data.totalEvents}
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                      <Calendar className="h-5 w-5" />
+                    </div>
+                  </div>
+                }
+                bottom={
+                  <span className="text-xs text-muted-foreground">
+                    {data.upcomingEvents.length} upcoming &middot; {data.pastEvents.length} past
+                  </span>
+                }
+              />
 
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Active (Published)
-                  </CardTitle>
-                  <Ticket className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold">{data.activeEvents}</div>
-                </CardContent>
-              </Card>
+              <TicketCard
+                top={
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Live Events
+                      </p>
+                      <p className="mt-1 font-display text-3xl font-bold text-slate-900">
+                        {data.activeEvents}
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                      <Radio className="h-5 w-5" />
+                    </div>
+                  </div>
+                }
+                bottom={
+                  <span className="text-xs text-muted-foreground">
+                    Published and accepting registrations
+                  </span>
+                }
+              />
 
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Total Registrations
-                  </CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold">{data.totalRegistrations}</div>
-                </CardContent>
-              </Card>
+              <TicketCard
+                top={
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Total Registrations
+                      </p>
+                      <p className="mt-1 font-display text-3xl font-bold text-slate-900">
+                        {data.totalRegistrations}
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                      <Users className="h-5 w-5" />
+                    </div>
+                  </div>
+                }
+                bottom={
+                  <span className="text-xs text-muted-foreground">
+                    Free tickets claimed across all events
+                  </span>
+                }
+              />
             </div>
 
-            <section className="space-y-4">
-              <div className="flex items-center gap-2 border-b pb-2">
-                <Button
-                  size="sm"
-                  variant={tab === "upcoming" ? "default" : "ghost"}
-                  onClick={() => setTab("upcoming")}
-                >
-                  Upcoming ({data.upcomingEvents.length})
-                </Button>
-                <Button
-                  size="sm"
-                  variant={tab === "past" ? "default" : "ghost"}
-                  onClick={() => setTab("past")}
-                >
-                  Past ({data.pastEvents.length})
-                </Button>
+            {nextEvent ? (
+              <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
+                <div className="grid md:grid-cols-12">
+                  <div className="md:col-span-4 relative min-h-[160px] bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900">
+                    {nextEvent.bannerUrl && (
+                      <img
+                        src={nextEvent.bannerUrl}
+                        alt={nextEvent.name}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-slate-950/75 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+                      <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                      Next Event &middot; {formatCountdown(nextEvent.eventDate)}
+                    </span>
+                  </div>
+
+                  <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="font-display text-xl font-bold text-slate-900">
+                          {nextEvent.name}
+                        </h2>
+                        <StatusBadge status={nextEvent.status} />
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {nextEvent.eventDate} &middot;{" "}
+                        {nextEvent.venue ||
+                          (nextEvent.mode === "ONLINE" ? "Online Event" : "Venue TBD")}
+                      </p>
+                    </div>
+
+                    <CapacityBar
+                      registered={nextEvent.registrationCount}
+                      max={nextEvent.maxRegistrations}
+                    />
+
+                    <div className="flex flex-wrap gap-2">
+                      <Link to={`/events/${nextEvent.id}`}>
+                        <Button size="sm">
+                          <Settings className="mr-1.5 h-3.5 w-3.5" />
+                          Manage Event
+                        </Button>
+                      </Link>
+                      {(nextEvent.status === "PUBLISHED" ||
+                        nextEvent.status === "CLOSED") && (
+                        <Link to={`/event/${nextEvent.slug}`} target="_blank">
+                          <Button size="sm" variant="outline">
+                            <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                            View Public Page
+                          </Button>
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <EmptyIllustration
+                title="No upcoming events scheduled"
+                description="Create an event to design its landing page, configure free tickets, and start collecting registrations."
+                ctaLabel="Create Your First Event"
+                ctaTo="/events/new"
+              />
+            )}
+
+            <section id="events" className="space-y-4">
+              <div className="flex items-center justify-between border-b pb-2">
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant={tab === "upcoming" ? "default" : "ghost"}
+                    onClick={() => setTab("upcoming")}
+                  >
+                    Upcoming ({data.upcomingEvents.length})
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={tab === "past" ? "default" : "ghost"}
+                    onClick={() => setTab("past")}
+                  >
+                    Past ({data.pastEvents.length})
+                  </Button>
+                </div>
               </div>
 
               {displayedEvents.length === 0 ? (
-                <Card>
-                  <CardContent className="py-12 text-center space-y-3">
-                    <p className="text-sm text-muted-foreground">
-                      {tab === "upcoming"
-                        ? "No upcoming events yet."
-                        : "No past events found."}
-                    </p>
-                    {tab === "upcoming" && (
-                      <Link to="/events/new">
-                        <Button size="sm">Create your first event</Button>
-                      </Link>
-                    )}
-                  </CardContent>
-                </Card>
+                <EmptyIllustration
+                  title={
+                    tab === "upcoming"
+                      ? "No upcoming events"
+                      : "No past events yet"
+                  }
+                  description={
+                    tab === "upcoming"
+                      ? "Launch a new event from the sidebar to see it here."
+                      : "Completed events will appear here after their event date."
+                  }
+                />
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {displayedEvents.map((event) => (
-                    <EventCard key={event.id} event={event} />
+                    <DashboardEventCard key={event.id} event={event} />
                   ))}
                 </div>
               )}
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-lg font-semibold">Recent Registrations</h2>
-              <Card>
-                <CardContent className="p-0 overflow-x-auto">
-                  {data.recentRegistrations.length === 0 ? (
-                    <div className="py-10 text-center text-sm text-muted-foreground">
-                      No registrations yet. Publish an event to start collecting sign-ups.
-                    </div>
-                  ) : (
+              <h2 className="font-display text-lg font-semibold text-slate-900">
+                Recent Registrations
+              </h2>
+              {data.recentRegistrations.length === 0 ? (
+                <EmptyIllustration
+                  title="No registrations yet"
+                  description="Once attendees claim free tickets on your published event pages, they will appear here."
+                />
+              ) : (
+                <Card className="rounded-xl overflow-hidden">
+                  <CardContent className="p-0 overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead className="border-b bg-slate-50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
+                          <th className="px-4 py-3">Attendee</th>
                           <th className="px-4 py-3">Code</th>
-                          <th className="px-4 py-3">Email</th>
                           <th className="px-4 py-3">Event</th>
                           <th className="px-4 py-3">Ticket</th>
-                          <th className="px-4 py-3">Registered</th>
+                          <th className="px-4 py-3 text-right">When</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y">
                         {data.recentRegistrations.map((reg) => (
                           <tr key={reg.id} className="hover:bg-slate-50/70">
-                            <td className="px-4 py-3 font-mono text-xs font-semibold">
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2.5">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700">
+                                  {reg.email.slice(0, 2).toUpperCase()}
+                                </span>
+                                <span className="font-medium text-slate-900">
+                                  {reg.email}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-700">
                               {reg.registrationCode}
                             </td>
-                            <td className="px-4 py-3">{reg.email}</td>
                             <td className="px-4 py-3">
                               <Link
                                 to={`/events/${reg.eventId}`}
-                                className="text-primary hover:underline"
+                                className="text-indigo-600 hover:underline font-medium"
                               >
                                 {reg.eventName}
                               </Link>
                             </td>
-                            <td className="px-4 py-3">{reg.ticketCategoryName}</td>
-                            <td className="px-4 py-3 text-muted-foreground">
-                              {new Date(reg.createdAt).toLocaleDateString()}
+                            <td className="px-4 py-3 text-slate-600">
+                              {reg.ticketCategoryName}
+                            </td>
+                            <td className="px-4 py-3 text-right text-xs text-muted-foreground">
+                              {formatRelativeTime(reg.createdAt)}
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                  )}
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              )}
             </section>
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

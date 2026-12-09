@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ExternalLink, Globe } from "lucide-react";
+import { ArrowLeft, ExternalLink, Globe, Lock } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { EventItem } from "@/types/event";
-import { Navbar } from "@/components/Navbar";
-import { Badge } from "@/components/ui/badge";
+import { AppShell } from "@/components/AppShell";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { TicketsTab } from "@/components/event/TicketsTab";
@@ -29,7 +29,7 @@ export function EventWorkspacePage() {
   });
 
   const publishMutation = useMutation({
-    mutationFn: (action: "publish" | "unpublish") =>
+    mutationFn: (action: "publish" | "unpublish" | "close") =>
       apiFetch<EventItem>(`/api/events/${id}/${action}`, { method: "POST" }),
     onSuccess: (updated) => {
       queryClient.setQueryData(["event", id], updated);
@@ -38,18 +38,29 @@ export function EventWorkspacePage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
-
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
+    <AppShell
+      title={event ? event.name : "Event Workspace"}
+      subtitle={event ? `${event.eventDate} · /event/${event.slug}` : undefined}
+      action={
+        event && (event.status === "PUBLISHED" || event.status === "CLOSED") ? (
+          <Link to={`/event/${event.slug}`} target="_blank">
+            <Button variant="outline" size="sm">
+              <ExternalLink className="mr-1.5 h-4 w-4" />
+              View Public Page
+            </Button>
+          </Link>
+        ) : undefined
+      }
+    >
+      <div className="space-y-6">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Link to="/dashboard" className="inline-flex items-center hover:text-foreground">
             <ArrowLeft className="mr-1 h-4 w-4" />
-            Dashboard
+            Back to Dashboard
           </Link>
         </div>
 
-        {isLoading && <div className="h-32 rounded-lg bg-slate-200 animate-pulse" />}
+        {isLoading && <div className="h-32 rounded-xl bg-slate-200 animate-pulse" />}
 
         {isError && (
           <Card className="border-destructive/40">
@@ -61,18 +72,18 @@ export function EventWorkspacePage() {
 
         {event && (
           <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 rounded-xl border bg-white p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between shadow-sm">
               <div className="space-y-1">
-                <div className="flex items-center gap-2.5">
-                  <h1 className="text-2xl font-bold">{event.name}</h1>
-                  <Badge>{event.status}</Badge>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="text-xl font-bold text-slate-900">{event.name}</h2>
+                  <StatusBadge status={event.status} />
                 </div>
-                <p className="text-sm text-muted-foreground">
-                  {event.eventDate} &middot; /event/{event.slug}
+                <p className="text-xs text-muted-foreground">
+                  /event/{event.slug} &middot; {event.mode}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {event.status === "DRAFT" && (
                   <Button
                     size="sm"
@@ -84,22 +95,35 @@ export function EventWorkspacePage() {
                   </Button>
                 )}
                 {event.status === "PUBLISHED" && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => publishMutation.mutate("unpublish")}
+                      disabled={publishMutation.isPending}
+                    >
+                      Unpublish
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => publishMutation.mutate("close")}
+                      disabled={publishMutation.isPending}
+                    >
+                      <Lock className="mr-1.5 h-4 w-4" />
+                      Close
+                    </Button>
+                  </>
+                )}
+                {event.status === "CLOSED" && (
                   <Button
                     size="sm"
-                    variant="outline"
-                    onClick={() => publishMutation.mutate("unpublish")}
+                    onClick={() => publishMutation.mutate("publish")}
                     disabled={publishMutation.isPending}
                   >
-                    Unpublish
+                    <Globe className="mr-1.5 h-4 w-4" />
+                    Reopen
                   </Button>
-                )}
-                {(event.status === "PUBLISHED" || event.status === "CLOSED") && (
-                  <Link to={`/event/${event.slug}`} target="_blank">
-                    <Button variant="outline" size="sm">
-                      <ExternalLink className="mr-1.5 h-4 w-4" />
-                      Public Page
-                    </Button>
-                  </Link>
                 )}
               </div>
             </div>
@@ -149,7 +173,7 @@ export function EventWorkspacePage() {
             {tab === "participants" && <ParticipantsTab event={event} />}
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
