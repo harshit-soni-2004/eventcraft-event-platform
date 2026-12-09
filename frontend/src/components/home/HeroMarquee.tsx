@@ -147,7 +147,7 @@ export function HeroMarquee() {
 
       {/* Desktop: 2-Column Tilted Vertical Marquee */}
       <div
-        className="group relative hidden md:block mx-auto w-full max-w-[560px] h-[580px] lg:h-[620px] overflow-hidden"
+        className="group relative hidden md:block ml-auto w-full max-w-[580px] h-[580px] lg:h-[620px] overflow-hidden lg:translate-x-8"
         style={{
           maskImage:
             "linear-gradient(to bottom, transparent, black 12%, black 88%, transparent)",
@@ -155,7 +155,7 @@ export function HeroMarquee() {
             "linear-gradient(to bottom, transparent, black 12%, black 88%, transparent)",
         }}
       >
-        <div className="grid grid-cols-2 gap-4 -rotate-6 -skew-y-2 scale-[0.96]">
+        <div className="grid grid-cols-2 gap-4 px-5 -rotate-6 -skew-y-2 scale-[0.92]">
           <div className="space-y-4 marquee-animate group-hover:[animation-play-state:paused] [animation:marquee-up_44s_linear_infinite]">
             {[...COL_A, ...COL_A].map((photo, idx) => (
               <MarqueeCard key={`a-${photo.id}-${idx}`} photo={photo} />
@@ -191,7 +191,7 @@ export function HeroMarquee() {
       {/* Floating Glass Product Cards */}
       {/* a) "You're in!" registration card */}
       <div
-        className="marquee-animate hidden md:flex items-center gap-3.5 absolute top-8 -left-4 lg:-left-8 z-20 rounded-2xl border border-white/15 bg-slate-950/75 p-3.5 text-white shadow-2xl backdrop-blur-md [animation:glass-float_6s_ease-in-out_infinite]"
+        className="marquee-animate hidden md:flex items-center gap-3.5 absolute top-8 left-2 lg:left-4 z-20 rounded-2xl border border-white/15 bg-slate-950/75 p-3.5 text-white shadow-2xl backdrop-blur-md [animation:glass-float_6s_ease-in-out_infinite]"
       >
         {qrUrl && (
           <img
@@ -214,7 +214,7 @@ export function HeroMarquee() {
 
       {/* b) Seats Pill */}
       <div
-        className="marquee-animate absolute bottom-6 left-2 md:bottom-16 md:-left-6 z-20 rounded-xl border border-white/15 bg-slate-950/75 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md [animation:glass-float_7s_ease-in-out_1s_infinite] min-w-[180px]"
+        className="marquee-animate absolute bottom-6 left-2 md:bottom-16 md:left-2 lg:left-4 z-20 rounded-xl border border-white/15 bg-slate-950/75 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md [animation:glass-float_7s_ease-in-out_1s_infinite] min-w-[180px]"
       >
         <div className="flex items-center justify-between text-xs font-medium mb-1.5">
           <span className="flex items-center gap-1.5">
