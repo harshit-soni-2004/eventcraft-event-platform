@@ -142,13 +142,13 @@ Frontend runs on `http://localhost:5173`.
 
 ## Photo Credits
 
-Drop free-license 4:5 portrait photos (`640x800`, `<80KB`) into `frontend/public/hero/` (`conference.webp`, `concert.webp`, `wedding.webp`, `tradeshow.webp`, `launch.webp`, `sports.webp`, `workshop.webp`, `meetup.webp`) and list your Unsplash/Pexels photographer credits here:
+> **TODO**: Replace the temporary reference images in `frontend/public/hero/` with licensed Unsplash/Pexels photos and list photographer credits here before public deployment.
 
-- `conference.webp`: _Pending source_
-- `concert.webp`: _Pending source_
-- `wedding.webp`: _Pending source_
-- `tradeshow.webp`: _Pending source_
-- `launch.webp`: _Pending source_
-- `sports.webp`: _Pending source_
-- `workshop.webp`: _Pending source_
-- `meetup.webp`: _Pending source_
+- `launch-orange.webp`
+- `wedding-lanterns.webp`
+- `decor-lanterns.webp`
+- `party-discoball.webp`
+- `concert-confetti.webp`
+- `dj-sunset.webp`
+- `dj-blue.webp`
+- `dj-turntables.webp`

@@ -1,16 +1,16 @@
 import { lazy, Suspense } from "react";
 import { useRenderCapabilities } from "./useWebGLSupport";
-import type { NightModeConfig } from "./nightModes";
+import type { TicketPreset } from "./ticketPresets";
 
-const EventNightScene = lazy(() => import("./EventNightScene"));
+const HeroTicketScene = lazy(() => import("./HeroTicketScene"));
 const ConfirmationScene = lazy(() => import("./ConfirmationScene"));
 const ImmersiveBackgroundScene = lazy(() => import("./ImmersiveBackgroundScene"));
 
 type ThreeVariant =
   | {
-      variant: "eventNight";
-      mode: NightModeConfig;
-      burstSignal: { seq: number; ndcX: number; ndcY: number };
+      variant: "heroTicket";
+      preset: TicketPreset;
+      onHoverChange: (hovered: boolean) => void;
     }
   | { variant: "immersive"; primaryColor?: string }
   | {
@@ -20,31 +20,32 @@ type ThreeVariant =
       accentColor?: string;
     };
 
-function StaticNightFallback({ mode }: { mode: NightModeConfig }) {
+function StaticTicketFallback({ preset }: { preset: TicketPreset }) {
   return (
-    <div className="relative h-full w-full overflow-hidden pointer-events-none">
-      {/* Soft CSS beam gradients */}
+    <div className="h-full w-full flex items-center justify-center p-4">
       <div
-        className="absolute -top-16 right-[14%] h-[420px] w-48 -rotate-12 blur-2xl opacity-30"
-        style={{
-          background: `linear-gradient(to bottom, ${mode.beamPrimary}, transparent)`,
-        }}
-      />
-      <div
-        className="absolute -top-16 right-[26%] h-[420px] w-40 rotate-12 blur-2xl opacity-25"
-        style={{
-          background: `linear-gradient(to bottom, ${mode.beamSecondary}, transparent)`,
-        }}
-      />
-      {/* CSS disco-ball-style radial sphere */}
-      <div
-        className="hidden md:block absolute top-24 right-[16%] h-44 w-44 rounded-full border border-white/20 shadow-2xl"
+        className="w-full max-w-md rounded-2xl p-6 text-white shadow-2xl border border-white/20 transition-transform duration-300 hover:[transform:perspective(800px)_rotateX(-4deg)_rotateY(8deg)]"
         style={{
           background:
-            "radial-gradient(circle at 35% 30%, #ffffff 0%, #94a3b8 35%, #1e293b 78%, #020617 100%)",
-          boxShadow: `0 0 80px ${mode.beamPrimary}55`,
+            "linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #be185d 100%)",
         }}
-      />
+      >
+        <p className="text-[11px] font-bold tracking-widest uppercase text-indigo-200">
+          EVENTCRAFT
+        </p>
+        <p className="mt-2 font-display text-2xl sm:text-3xl font-extrabold">
+          {preset.title}
+        </p>
+        <p className="mt-1 text-xs text-indigo-100">
+          {preset.dateLine} &middot; {preset.venueLine}
+        </p>
+        <div className="mt-5 flex items-center justify-between border-t border-dashed border-white/30 pt-3 text-xs font-mono">
+          <span className="rounded-full bg-amber-400 px-3 py-0.5 font-sans font-bold text-slate-950">
+            FREE ENTRY · ADMIT ONE
+          </span>
+          <span>{preset.code}</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -52,17 +53,17 @@ function StaticNightFallback({ mode }: { mode: NightModeConfig }) {
 export function LazyThreeBackground(props: ThreeVariant) {
   const { canRender, reducedMotion, isMobile } = useRenderCapabilities();
 
-  if (props.variant === "eventNight") {
+  if (props.variant === "heroTicket") {
     if (!canRender || reducedMotion) {
-      return <StaticNightFallback mode={props.mode} />;
+      return <StaticTicketFallback preset={props.preset} />;
     }
     return (
-      <div className="h-full w-full pointer-events-none" aria-hidden="true">
+      <div className="h-full w-full" aria-hidden="true">
         <Suspense fallback={null}>
-          <EventNightScene
-            mode={props.mode}
+          <HeroTicketScene
+            preset={props.preset}
             isMobile={isMobile}
-            burstSignal={props.burstSignal}
+            onHoverChange={props.onHoverChange}
           />
         </Suspense>
       </div>
