@@ -1,0 +1,46 @@
+export type EventMode = "ONLINE" | "OFFLINE";
+export type EventStatus = "DRAFT" | "PUBLISHED" | "CLOSED" | "CANCELLED";
+
+export interface EventItem {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  category: string | null;
+  eventDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  venue: string | null;
+  mode: EventMode;
+  organizerName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  bannerUrl: string | null;
+  logoUrl: string | null;
+  status: EventStatus;
+  maxRegistrations: number | null;
+  regStart: string | null;
+  regEnd: string | null;
+  registrationCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecentRegistrationItem {
+  id: number;
+  registrationCode: string;
+  email: string;
+  eventId: number;
+  eventName: string;
+  ticketCategoryName: string;
+  createdAt: string;
+}
+
+export interface DashboardData {
+  totalEvents: number;
+  activeEvents: number;
+  totalRegistrations: number;
+  upcomingEvents: EventItem[];
+  pastEvents: EventItem[];
+  recentRegistrations: RecentRegistrationItem[];
+}
