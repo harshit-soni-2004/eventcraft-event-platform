@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { LazyThreeBackground } from "@/components/three/ThreeCanvasWrapper";
 
 const HomeSections = lazy(() => import("@/components/home/HomeSections"));
@@ -36,10 +37,7 @@ export function HomePage() {
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
             <Link
               to="/"
-              className={cn(
-                "flex items-center gap-2 font-display font-bold text-lg",
-                scrolled ? "text-foreground" : "text-white"
-              )}
+              className="flex items-center gap-2 font-display font-bold text-lg text-foreground"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white">
                 <CalendarDays className="h-4 w-4" />
@@ -47,12 +45,7 @@ export function HomePage() {
               <span>EventCraft</span>
             </Link>
 
-            <nav
-              className={cn(
-                "hidden md:flex items-center gap-6 text-sm font-medium",
-                scrolled ? "text-muted-foreground" : "text-slate-200"
-              )}
-            >
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
               <a href="#features" className="hover:text-primary transition-colors">
                 Features
               </a>
@@ -73,11 +66,7 @@ export function HomePage() {
               ) : (
                 <>
                   <Link to="/login">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={cn(!scrolled && "text-white hover:bg-white/10 hover:text-white")}
-                    >
+                    <Button variant="ghost" size="sm">
                       Log in
                     </Button>
                   </Link>
@@ -91,26 +80,23 @@ export function HomePage() {
         </header>
 
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white pt-28 pb-16 sm:pt-32 sm:pb-24">
-          <div
-            className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl"
-            aria-hidden="true"
-          />
+        <section className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24">
+          <AuroraBackground intensity="hero" />
           <div className="mx-auto max-w-6xl px-4 sm:px-6 grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6 space-y-6 text-center lg:text-left relative z-10">
-              <span className="inline-block rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3.5 py-1 text-xs font-medium text-indigo-200">
+              <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 text-xs font-medium text-primary">
                 No-code Event Pages &amp; Registration
               </span>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-foreground">
                 Launch{" "}
-                <span className="bg-gradient-to-r from-indigo-400 via-violet-300 to-amber-300 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-indigo-500 via-violet-500 to-amber-500 bg-clip-text text-transparent">
                   unforgettable
                 </span>{" "}
                 events in minutes.
               </h1>
 
-              <p className="mx-auto lg:mx-0 max-w-xl text-base sm:text-lg text-slate-300">
+              <p className="mx-auto lg:mx-0 max-w-xl text-base sm:text-lg text-muted-foreground">
                 Design custom landing pages, build dynamic registration forms,
                 enforce free ticket capacity, and manage attendees from one unified
                 workspace.
@@ -124,28 +110,20 @@ export function HomePage() {
                   </Button>
                 </Link>
                 <a href="#features">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="bg-transparent text-white border-white/25 hover:bg-white/10 hover:text-white"
-                  >
+                  <Button size="lg" variant="outline">
                     Explore Features
                   </Button>
                 </a>
               </div>
 
-              <p className="inline-flex items-center justify-center lg:justify-start gap-2 text-xs text-slate-400">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <p className="inline-flex items-center justify-center lg:justify-start gap-2 text-xs text-muted-foreground">
+                <ShieldCheck className="h-4 w-4 text-emerald-500" />
                 Free for organizers. No payment gateway needed.
               </p>
             </div>
 
-            {/* Borderless 3D Ticket Stage */}
-            <div className="lg:col-span-6 relative h-[260px] sm:h-[340px] lg:h-[420px] w-full">
-              <div
-                className="absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-600/25 via-violet-500/20 to-amber-400/15 blur-3xl"
-                aria-hidden="true"
-              />
+            {/* Full-Bleed 3D Ticket Stage */}
+            <div className="lg:col-span-6 relative h-[280px] sm:h-[360px] lg:h-[460px] w-full">
               <LazyThreeBackground variant="hero" />
             </div>
           </div>

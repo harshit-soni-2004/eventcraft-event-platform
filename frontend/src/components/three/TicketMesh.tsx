@@ -1,7 +1,13 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import QRCode from "qrcode";
 
-export function createNotchedTicketGeometry(width = 3.2, height = 1.65, radius = 0.16, notchRadius = 0.14) {
+export function createNotchedTicketGeometry(
+  width = 3.2,
+  height = 1.65,
+  radius = 0.16,
+  notchRadius = 0.14
+) {
   const hw = width / 2;
   const hh = height / 2;
   const shape = new THREE.Shape();
@@ -23,10 +29,10 @@ export function createNotchedTicketGeometry(width = 3.2, height = 1.65, radius =
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: 0.08,
     bevelEnabled: true,
-    bevelSegments: 3,
+    bevelSegments: 4,
     steps: 1,
-    bevelSize: 0.02,
-    bevelThickness: 0.02,
+    bevelSize: 0.018,
+    bevelThickness: 0.018,
   });
   geo.center();
   return geo;
@@ -35,77 +41,122 @@ export function createNotchedTicketGeometry(width = 3.2, height = 1.65, radius =
 export function createTicketTexture(
   eventName: string,
   ticketId: string,
-  accentHex = "#6366f1"
+  options: {
+    dateLine?: string;
+    venueLine?: string;
+    accentHex?: string;
+    maxAnisotropy?: number;
+  } = {}
 ): THREE.CanvasTexture {
+  const {
+    dateLine = "MAY 20, 2027 · 10:00 AM",
+    venueLine = "CONVENTION HALL A",
+    accentHex = "#6366f1",
+    maxAnisotropy = 8,
+  } = options;
+
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 384;
+  canvas.width = 2048;
+  canvas.height = 1024;
   const ctx = canvas.getContext("2d")!;
 
-  const grad = ctx.createLinearGradient(0, 0, 768, 384);
-  grad.addColorStop(0, "#0f172a");
-  grad.addColorStop(1, "#1e1b4b");
+  // Rich indigo-to-violet gradient face (distinct from dark background)
+  const grad = ctx.createLinearGradient(0, 0, 2048, 1024);
+  grad.addColorStop(0, "#312e81");
+  grad.addColorStop(0.55, "#4f46e5");
+  grad.addColorStop(1, "#7c3aed");
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 768, 384);
+  ctx.fillRect(0, 0, 2048, 1024);
 
-  ctx.fillStyle = accentHex;
-  ctx.fillRect(0, 0, 768, 12);
+  // Subtle top highlight stripe
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  ctx.fillRect(0, 0, 2048, 22);
 
   // Dashed perforation line
   ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,0.28)";
-  ctx.setLineDash([8, 8]);
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255,255,255,0.38)";
+  ctx.setLineDash([20, 18]);
+  ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(540, 24);
-  ctx.lineTo(540, 360);
+  ctx.moveTo(1450, 56);
+  ctx.lineTo(1450, 968);
   ctx.stroke();
   ctx.restore();
 
-  // Brand
-  ctx.fillStyle = "#a5b4fc";
-  ctx.font = "bold 20px Inter, sans-serif";
-  ctx.fillText("EVENTCRAFT", 42, 68);
+  // Wordmark
+  ctx.fillStyle = "#e0e7ff";
+  ctx.font = "700 42px 'Plus Jakarta Sans', Inter, sans-serif";
+  ctx.fillText("EVENTCRAFT", 110, 165);
 
-  // Event name
+  // Large event title
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 36px Inter, sans-serif";
-  const clippedName = eventName.length > 22 ? eventName.slice(0, 21) + "…" : eventName;
-  ctx.fillText(clippedName, 42, 155);
+  ctx.font = "800 102px 'Plus Jakarta Sans', Inter, sans-serif";
+  const clippedName = eventName.length > 18 ? eventName.slice(0, 17) + "…" : eventName;
+  ctx.fillText(clippedName, 110, 380);
 
-  // Seat / ID line
-  ctx.fillStyle = "#cbd5e1";
-  ctx.font = "600 22px monospace";
-  ctx.fillText(`PASS · ${ticketId}`, 42, 230);
+  // Date and venue line
+  ctx.fillStyle = "#e0e7ff";
+  ctx.font = "500 40px Inter, sans-serif";
+  ctx.fillText(`${dateLine}  ·  ${venueLine}`, 110, 485);
 
+  // Amber badge: FREE ENTRY - ADMIT ONE
   ctx.fillStyle = "#f59e0b";
-  ctx.font = "bold 18px Inter, sans-serif";
-  ctx.fillText("ADMIT ONE · FREE ENTRY", 42, 316);
-
-  // Deterministic QR-like grid on right stub
-  const startX = 578;
-  const startY = 104;
-  const cell = 14;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(startX - 10, startY - 10, 148, 148);
+  ctx.beginPath();
+  ctx.roundRect(110, 680, 620, 96, 48);
+  ctx.fill();
   ctx.fillStyle = "#0f172a";
-  const seed = ticketId.split("").reduce((acc, c) => acc + c.charCodeAt(0), 7);
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      const corner = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
-      const fill = corner || ((r * 13 + c * 7 + seed) % 3 === 0);
-      if (fill) {
-        ctx.fillRect(startX + c * cell, startY + r * cell, cell - 2, cell - 2);
+  ctx.font = "800 34px Inter, sans-serif";
+  ctx.fillText("FREE ENTRY · ADMIT ONE", 156, 740);
+
+  // Stub: real QR code generated via qrcode library
+  const qr = QRCode.create(ticketId, { errorCorrectionLevel: "M" });
+  const modules = qr.modules;
+  const size = modules.size;
+  const qrBoxSize = 420;
+  const qrOriginX = 1538;
+  const qrOriginY = 190;
+  const pad = 26;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(
+    qrOriginX - pad,
+    qrOriginY - pad,
+    qrBoxSize + pad * 2,
+    qrBoxSize + pad * 2,
+    24
+  );
+  ctx.fill();
+
+  const cellSize = qrBoxSize / size;
+  ctx.fillStyle = "#0f172a";
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (modules.get(r, c)) {
+        ctx.fillRect(
+          qrOriginX + c * cellSize,
+          qrOriginY + r * cellSize,
+          Math.ceil(cellSize),
+          Math.ceil(cellSize)
+        );
       }
     }
   }
 
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "bold 14px monospace";
-  ctx.fillText(ticketId, 586, 290);
+  // Monospace ID below QR
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 44px monospace";
+  ctx.fillText(ticketId, 1570, 755);
+
+  ctx.fillStyle = accentHex === "#6366f1" ? "#c7d2fe" : "#fde68a";
+  ctx.font = "600 28px Inter, sans-serif";
+  ctx.fillText("SCAN AT CHECK-IN", 1595, 815);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = true;
+  texture.anisotropy = maxAnisotropy;
+  texture.needsUpdate = true;
   return texture;
 }
 
@@ -113,32 +164,81 @@ export function TicketMesh({
   eventName,
   ticketId,
   accentHex = "#6366f1",
+  opacity = 1,
+  emissiveIntensity = 0.14,
+  maxAnisotropy = 8,
+  showFoil = true,
 }: {
   eventName: string;
   ticketId: string;
   accentHex?: string;
+  opacity?: number;
+  emissiveIntensity?: number;
+  maxAnisotropy?: number;
+  showFoil?: boolean;
 }) {
   const geometry = useMemo(() => createNotchedTicketGeometry(), []);
   const texture = useMemo(
-    () => createTicketTexture(eventName, ticketId, accentHex),
-    [eventName, ticketId, accentHex]
+    () => createTicketTexture(eventName, ticketId, { accentHex, maxAnisotropy }),
+    [eventName, ticketId, accentHex, maxAnisotropy]
   );
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      texture.dispose();
+    };
+  }, [geometry, texture]);
 
   return (
     <group>
-      <mesh geometry={geometry}>
-        <meshStandardMaterial
-          color="#1e293b"
+      <mesh geometry={geometry} castShadow receiveShadow>
+        <meshPhysicalMaterial
+          color="#4338ca"
           roughness={0.35}
-          metalness={0.35}
+          metalness={0.2}
+          clearcoat={0.85}
+          clearcoatRoughness={0.2}
+          sheen={0.6}
+          sheenColor="#c4b5fd"
           emissive={accentHex}
-          emissiveIntensity={0.12}
+          emissiveIntensity={emissiveIntensity}
+          transparent={opacity < 1}
+          opacity={opacity}
         />
       </mesh>
+
+      {/* Main Face */}
       <mesh position={[0, 0, 0.062]}>
-        <planeGeometry args={[2.95, 1.48]} />
-        <meshStandardMaterial map={texture} roughness={0.4} metalness={0.1} />
+        <planeGeometry args={[2.94, 1.46]} />
+        <meshPhysicalMaterial
+          map={texture}
+          roughness={0.35}
+          metalness={0.08}
+          clearcoat={0.7}
+          clearcoatRoughness={0.22}
+          transparent={opacity < 1}
+          opacity={opacity}
+        />
       </mesh>
+
+      {/* Holographic Foil Strip */}
+      {showFoil && (
+        <mesh position={[0.67, 0, 0.065]}>
+          <planeGeometry args={[0.07, 1.44]} />
+          <meshPhysicalMaterial
+            color="#a5b4fc"
+            roughness={0.18}
+            metalness={0.65}
+            iridescence={1}
+            iridescenceIOR={1.5}
+            iridescenceThicknessRange={[140, 520]}
+            clearcoat={1}
+            transparent
+            opacity={0.78 * opacity}
+          />
+        </mesh>
+      )}
     </group>
   );
 }

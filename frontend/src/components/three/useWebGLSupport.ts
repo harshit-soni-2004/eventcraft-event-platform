@@ -1,17 +1,27 @@
 import { useEffect, useState } from "react";
 
-export function useCanRender3D(): boolean {
-  const [supported, setSupported] = useState(false);
+export interface RenderCapabilities {
+  canRender: boolean;
+  reducedMotion: boolean;
+  isMobile: boolean;
+}
+
+export function useRenderCapabilities(): RenderCapabilities {
+  const [caps, setCaps] = useState<RenderCapabilities>({
+    canRender: false,
+    reducedMotion: false,
+    isMobile: false,
+  });
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isSmallScreen = window.innerWidth < 768;
+    const isMobile = window.innerWidth < 768;
     const lowCores =
       typeof navigator.hardwareConcurrency === "number" &&
       navigator.hardwareConcurrency <= 2;
 
-    if (reducedMotion || isSmallScreen || lowCores) {
-      setSupported(false);
+    if (lowCores) {
+      setCaps({ canRender: false, reducedMotion, isMobile });
       return;
     }
 
@@ -21,11 +31,16 @@ export function useCanRender3D(): boolean {
         canvas.getContext("webgl2") ||
         canvas.getContext("webgl") ||
         canvas.getContext("experimental-webgl");
-      setSupported(Boolean(gl));
+      setCaps({ canRender: Boolean(gl), reducedMotion, isMobile });
     } catch {
-      setSupported(false);
+      setCaps({ canRender: false, reducedMotion, isMobile });
     }
   }, []);
 
-  return supported;
+  return caps;
+}
+
+export function useCanRender3D(): boolean {
+  const { canRender, reducedMotion, isMobile } = useRenderCapabilities();
+  return canRender && !reducedMotion && !isMobile;
 }

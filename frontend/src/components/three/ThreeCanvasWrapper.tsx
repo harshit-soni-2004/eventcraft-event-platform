@@ -1,15 +1,13 @@
 import { lazy, Suspense } from "react";
 import { useTheme } from "@/context/ThemeContext";
-import { useCanRender3D } from "./useWebGLSupport";
+import { useRenderCapabilities } from "./useWebGLSupport";
 
 const HeroScene = lazy(() => import("./HeroScene"));
-const AuthBackgroundScene = lazy(() => import("./AuthBackgroundScene"));
 const ConfirmationScene = lazy(() => import("./ConfirmationScene"));
 const ImmersiveBackgroundScene = lazy(() => import("./ImmersiveBackgroundScene"));
 
 type ThreeVariant =
   | { variant: "hero" }
-  | { variant: "auth" }
   | { variant: "immersive"; primaryColor?: string }
   | {
       variant: "confirmation";
@@ -19,20 +17,27 @@ type ThreeVariant =
     };
 
 export function LazyThreeBackground(props: ThreeVariant) {
-  const canRender = useCanRender3D();
+  const { canRender, reducedMotion, isMobile } = useRenderCapabilities();
   const { resolvedTheme } = useTheme();
+
   if (!canRender) {
     return null;
   }
 
+  if (props.variant !== "hero" && (reducedMotion || isMobile)) {
+    return null;
+  }
+
   return (
-    <div
-      className="h-full w-full pointer-events-none"
-      aria-hidden="true"
-    >
+    <div className="h-full w-full" aria-hidden="true">
       <Suspense fallback={null}>
-        {props.variant === "hero" && <HeroScene isDark={resolvedTheme === "dark"} />}
-        {props.variant === "auth" && <AuthBackgroundScene />}
+        {props.variant === "hero" && (
+          <HeroScene
+            isDark={resolvedTheme === "dark"}
+            isMobile={isMobile}
+            reducedMotion={reducedMotion}
+          />
+        )}
         {props.variant === "immersive" && (
           <ImmersiveBackgroundScene primaryColor={props.primaryColor} />
         )}
