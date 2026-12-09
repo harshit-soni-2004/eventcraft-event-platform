@@ -44,3 +44,21 @@ export interface DashboardData {
   pastEvents: EventItem[];
   recentRegistrations: RecentRegistrationItem[];
 }
+
+export interface TicketCategoryItem {
+  id: number;
+  name: string;
+  quantity: number;
+  sortOrder: number;
+  registeredCount: number;
+  remainingSeats: number;
+}
+
+export interface TicketCapacitySummary {
+  maxRegistrations: number | null;
+  regStart: string | null;
+  regEnd: string | null;
+  totalRegistered: number;
+  overallRemaining: number | null;
+  categories: TicketCategoryItem[];
+}

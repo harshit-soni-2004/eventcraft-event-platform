@@ -6,6 +6,7 @@ import { LoginPage } from "@/pages/LoginPage";
 import { SignupPage } from "@/pages/SignupPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { CreateEventPage } from "@/pages/CreateEventPage";
+import { EventWorkspacePage } from "@/pages/EventWorkspacePage";
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/events/new" element={<CreateEventPage />} />
+          <Route path="/events/:eventId" element={<EventWorkspacePage />} />
         </Route>
       </Routes>
     </AuthProvider>
