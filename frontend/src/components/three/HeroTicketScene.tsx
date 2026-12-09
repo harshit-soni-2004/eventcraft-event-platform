@@ -66,6 +66,42 @@ function createRadialGlowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+function createBottomShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d")!;
+  ctx.save();
+  ctx.translate(128, 64);
+  ctx.scale(1, 0.45);
+  const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, 124);
+  grad.addColorStop(0, "rgba(3, 5, 12, 0.78)");
+  grad.addColorStop(0.45, "rgba(3, 5, 12, 0.42)");
+  grad.addColorStop(1, "rgba(3, 5, 12, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(-128, -144, 256, 288);
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createTopSpotlightTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  const grad = ctx.createRadialGradient(128, 88, 6, 128, 118, 122);
+  grad.addColorStop(0, "rgba(254, 243, 199, 0.36)");
+  grad.addColorStop(0.4, "rgba(167, 139, 250, 0.14)");
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function SecondaryFloatingTicket({
   position,
   rotation,
@@ -127,8 +163,16 @@ function TicketStage({
   const maxAnisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy());
   const scale = Math.min(1.02, Math.max(0.6, viewport.width / 4.2));
   const glowTex = useMemo(() => createRadialGlowTexture(), []);
+  const shadowTex = useMemo(() => createBottomShadowTexture(), []);
+  const topSpotTex = useMemo(() => createTopSpotlightTexture(), []);
 
-  useEffect(() => () => glowTex.dispose(), [glowTex]);
+  useEffect(() => {
+    return () => {
+      glowTex.dispose();
+      shadowTex.dispose();
+      topSpotTex.dispose();
+    };
+  }, [glowTex, shadowTex, topSpotTex]);
 
   const groupRef = useRef<THREE.Group>(null);
   const shineRef = useRef<THREE.Mesh>(null);
@@ -184,9 +228,17 @@ function TicketStage({
   return (
     <>
       <Environment preset="night" environmentIntensity={0.35} />
-      <ambientLight intensity={0.45} />
-      <directionalLight position={[-4, 4, 5]} intensity={1.2} color="#8b5cf6" />
-      <pointLight position={[3.5, -1.5, 2.5]} intensity={1.45} color="#f59e0b" />
+      <ambientLight intensity={0.42} />
+      <spotLight
+        position={[0.15, 4.2, 2.4]}
+        angle={0.55}
+        penumbra={0.85}
+        intensity={3.4}
+        color="#fef3c7"
+        distance={10}
+      />
+      <directionalLight position={[-4, 4, 5]} intensity={1.15} color="#8b5cf6" />
+      <pointLight position={[3.5, -1.5, 2.5]} intensity={1.35} color="#f59e0b" />
 
       {/* Soft radial glow behind ticket (zero hard edges) */}
       <mesh position={[0, 0, -1.5]}>
@@ -196,6 +248,29 @@ function TicketStage({
           transparent
           opacity={0.7}
           blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Soft overhead spotlight glow on top of ticket */}
+      <mesh position={[0, 1.05 * scale, -0.45]}>
+        <planeGeometry args={[3.8 * scale, 2.8 * scale]} />
+        <meshBasicMaterial
+          map={topSpotTex}
+          transparent
+          opacity={0.75}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Soft grounded shadow beneath ticket */}
+      <mesh position={[0, -1.06 * scale, -0.25]} rotation={[-Math.PI / 2 + 0.28, 0, 0]}>
+        <planeGeometry args={[3.6 * scale, 1.45 * scale]} />
+        <meshBasicMaterial
+          map={shadowTex}
+          transparent
+          opacity={0.9}
           depthWrite={false}
         />
       </mesh>
