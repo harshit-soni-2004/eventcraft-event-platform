@@ -194,7 +194,7 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
             </div>
           </div>
 
-          {isLoading && <div className="h-40 rounded-md bg-slate-200 animate-pulse" />}
+          {isLoading && <div className="h-40 rounded-md bg-muted animate-pulse" />}
 
           {isError && (
             <p className="text-sm text-destructive">{error.message}</p>
@@ -208,9 +208,9 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
 
           {participants && participants.items.length > 0 && (
             <>
-              <div className="overflow-x-auto rounded-md border">
+              <div className="overflow-x-auto rounded-md border border-border">
                 <table className="w-full text-sm">
-                  <thead className="border-b bg-slate-50 text-left text-xs uppercase text-muted-foreground">
+                  <thead className="border-b border-border bg-surface-raised text-left text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3">Code</th>
                       <th className="px-4 py-3">Email</th>
@@ -219,9 +219,9 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
                       <th className="px-4 py-3 text-right">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y">
+                  <tbody className="divide-y divide-border">
                     {participants.items.map((p) => (
-                      <tr key={p.id} className="hover:bg-slate-50">
+                      <tr key={p.id} className="hover:bg-muted/40">
                         <td className="px-4 py-3 font-mono text-xs font-semibold">
                           {p.registrationCode}
                         </td>
@@ -334,8 +334,8 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
       </Card>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
-          <div className="w-full max-w-md bg-white h-full overflow-y-auto p-6 shadow-xl space-y-5">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
+          <div className="w-full max-w-md bg-card text-card-foreground h-full overflow-y-auto p-6 shadow-xl space-y-5 border-l border-border">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
                 <p className="font-mono text-sm font-bold text-primary">

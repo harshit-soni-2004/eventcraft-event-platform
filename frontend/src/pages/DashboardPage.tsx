@@ -62,7 +62,7 @@ function EmptyIllustration({
           <Ticket className="relative h-7 w-7" />
         </div>
         <div className="space-y-1 max-w-sm">
-          <p className="font-display font-semibold text-slate-900">{title}</p>
+          <p className="font-display font-semibold text-foreground">{title}</p>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
         {ctaLabel && ctaTo && (
@@ -80,7 +80,7 @@ function EmptyIllustration({
 
 function DashboardEventCard({ event }: { event: EventItem }) {
   return (
-    <div className="group overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between">
+    <div className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between">
       <div>
         <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900">
           {event.bannerUrl && (
@@ -97,19 +97,19 @@ function DashboardEventCard({ event }: { event: EventItem }) {
 
         <div className="p-4 space-y-3">
           <div>
-            <h3 className="font-display font-semibold text-base text-slate-900 line-clamp-1">
+            <h3 className="font-display font-semibold text-base text-foreground line-clamp-1">
               {event.name}
             </h3>
             <p className="text-xs text-muted-foreground">/event/{event.slug}</p>
           </div>
 
-          <div className="space-y-1.5 text-xs text-slate-600">
+          <div className="space-y-1.5 text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span>{event.eventDate}</span>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="truncate">
                 {event.venue || (event.mode === "ONLINE" ? "Online Event" : "Venue TBD")}
               </span>
@@ -123,7 +123,7 @@ function DashboardEventCard({ event }: { event: EventItem }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-t bg-slate-50/70 px-4 py-3">
+      <div className="flex items-center gap-2 border-t border-border bg-surface-raised/60 px-4 py-3">
         <Link to={`/events/${event.id}`} className="flex-1">
           <Button size="sm" className="w-full">
             <Settings className="mr-1.5 h-3.5 w-3.5" />
@@ -169,13 +169,13 @@ export function DashboardPage() {
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-36 rounded-xl bg-slate-200 animate-pulse" />
+                <div key={i} className="h-36 rounded-xl bg-muted animate-pulse" />
               ))}
             </div>
-            <div className="h-44 rounded-xl bg-slate-200 animate-pulse" />
+            <div className="h-44 rounded-xl bg-muted animate-pulse" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-64 rounded-xl bg-slate-200 animate-pulse" />
+                <div key={i} className="h-64 rounded-xl bg-muted animate-pulse" />
               ))}
             </div>
           </div>
@@ -204,11 +204,11 @@ export function DashboardPage() {
                       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         Total Events
                       </p>
-                      <p className="mt-1 font-display text-3xl font-bold text-slate-900">
+                      <p className="mt-1 font-display text-3xl font-bold text-foreground">
                         {data.totalEvents}
                       </p>
                     </div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-500">
                       <Calendar className="h-5 w-5" />
                     </div>
                   </div>
@@ -227,11 +227,11 @@ export function DashboardPage() {
                       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         Live Events
                       </p>
-                      <p className="mt-1 font-display text-3xl font-bold text-slate-900">
+                      <p className="mt-1 font-display text-3xl font-bold text-foreground">
                         {data.activeEvents}
                       </p>
                     </div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
                       <Radio className="h-5 w-5" />
                     </div>
                   </div>
@@ -250,11 +250,11 @@ export function DashboardPage() {
                       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         Total Registrations
                       </p>
-                      <p className="mt-1 font-display text-3xl font-bold text-slate-900">
+                      <p className="mt-1 font-display text-3xl font-bold text-foreground">
                         {data.totalRegistrations}
                       </p>
                     </div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
                       <Users className="h-5 w-5" />
                     </div>
                   </div>
@@ -268,7 +268,7 @@ export function DashboardPage() {
             </div>
 
             {nextEvent ? (
-              <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                 <div className="grid md:grid-cols-12">
                   <div className="md:col-span-4 relative min-h-[160px] bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900">
                     {nextEvent.bannerUrl && (
@@ -287,7 +287,7 @@ export function DashboardPage() {
                   <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="font-display text-xl font-bold text-slate-900">
+                        <h2 className="font-display text-xl font-bold text-foreground">
                           {nextEvent.name}
                         </h2>
                         <StatusBadge status={nextEvent.status} />
@@ -376,7 +376,7 @@ export function DashboardPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="font-display text-lg font-semibold text-slate-900">
+              <h2 className="font-display text-lg font-semibold text-foreground">
                 Recent Registrations
               </h2>
               {data.recentRegistrations.length === 0 ? (
@@ -388,7 +388,7 @@ export function DashboardPage() {
                 <Card className="rounded-xl overflow-hidden">
                   <CardContent className="p-0 overflow-x-auto">
                     <table className="w-full text-sm">
-                      <thead className="border-b bg-slate-50 text-left text-xs uppercase text-muted-foreground">
+                      <thead className="border-b border-border bg-surface-raised text-left text-xs uppercase text-muted-foreground">
                         <tr>
                           <th className="px-4 py-3">Attendee</th>
                           <th className="px-4 py-3">Code</th>
@@ -397,31 +397,31 @@ export function DashboardPage() {
                           <th className="px-4 py-3 text-right">When</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y">
+                      <tbody className="divide-y divide-border">
                         {data.recentRegistrations.map((reg) => (
-                          <tr key={reg.id} className="hover:bg-slate-50/70">
+                          <tr key={reg.id} className="hover:bg-muted/40">
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2.5">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                                   {reg.email.slice(0, 2).toUpperCase()}
                                 </span>
-                                <span className="font-medium text-slate-900">
+                                <span className="font-medium text-foreground">
                                   {reg.email}
                                 </span>
                               </div>
                             </td>
-                            <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-700">
+                            <td className="px-4 py-3 font-mono text-xs font-semibold text-foreground">
                               {reg.registrationCode}
                             </td>
                             <td className="px-4 py-3">
                               <Link
                                 to={`/events/${reg.eventId}`}
-                                className="text-indigo-600 hover:underline font-medium"
+                                className="text-primary hover:underline font-medium"
                               >
                                 {reg.eventName}
                               </Link>
                             </td>
-                            <td className="px-4 py-3 text-slate-600">
+                            <td className="px-4 py-3 text-muted-foreground">
                               {reg.ticketCategoryName}
                             </td>
                             <td className="px-4 py-3 text-right text-xs text-muted-foreground">

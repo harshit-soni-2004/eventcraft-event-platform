@@ -60,7 +60,7 @@ export function EventWorkspacePage() {
           </Link>
         </div>
 
-        {isLoading && <div className="h-32 rounded-xl bg-slate-200 animate-pulse" />}
+        {isLoading && <div className="h-32 rounded-xl bg-muted animate-pulse" />}
 
         {isError && (
           <Card className="border-destructive/40">
@@ -72,10 +72,10 @@ export function EventWorkspacePage() {
 
         {event && (
           <>
-            <div className="flex flex-col gap-4 rounded-xl border bg-white p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between shadow-sm">
+            <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between shadow-sm">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="text-xl font-bold text-slate-900">{event.name}</h2>
+                  <h2 className="text-xl font-bold text-foreground">{event.name}</h2>
                   <StatusBadge status={event.status} />
                 </div>
                 <p className="text-xs text-muted-foreground">

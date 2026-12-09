@@ -37,19 +37,19 @@ export function ProfilePage() {
                 <p className="text-xs font-medium uppercase text-muted-foreground">
                   About
                 </p>
-                <p className="mt-1 text-slate-700">{user.description}</p>
+                <p className="mt-1 text-foreground">{user.description}</p>
               </div>
             )}
             <div className="grid gap-3 sm:grid-cols-2 pt-2 border-t">
-              <div className="flex items-center gap-2 text-slate-700">
+              <div className="flex items-center gap-2 text-foreground">
                 <Mail className="h-4 w-4 text-muted-foreground" />
                 <span>{user?.email}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700">
+              <div className="flex items-center gap-2 text-foreground">
                 <Phone className="h-4 w-4 text-muted-foreground" />
                 <span>{user?.phone || "Not provided"}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700">
+              <div className="flex items-center gap-2 text-foreground">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
                 <span>{user?.active ? "Active Organization" : "Inactive"}</span>
               </div>

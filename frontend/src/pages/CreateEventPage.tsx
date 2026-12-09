@@ -123,7 +123,7 @@ export function CreateEventPage() {
                   ? "bg-primary text-primary-foreground"
                   : idx < step
                     ? "bg-primary/15 text-primary"
-                    : "bg-slate-200 text-slate-600"
+                    : "bg-muted text-muted-foreground"
               }`}
             >
               {label}
@@ -299,7 +299,7 @@ export function CreateEventPage() {
               )}
 
               {step === 4 && (
-                <div className="space-y-3 rounded-md bg-slate-50 p-4 text-sm">
+                <div className="space-y-3 rounded-md bg-muted/50 p-4 text-sm">
                   <div className="grid grid-cols-2 gap-2">
                     <span className="text-muted-foreground">Name:</span>
                     <span className="font-medium">{values.name}</span>

@@ -15,6 +15,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface AppShellProps {
   title: string;
@@ -156,6 +157,13 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
           )}
         </div>
 
+        {(!collapsed || isMobile) && (
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs text-slate-400">Theme</span>
+            <ThemeToggle className="bg-slate-900 border-slate-700" />
+          </div>
+        )}
+
         <Button
           variant="ghost"
           size="sm"
@@ -173,7 +181,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="min-h-screen flex bg-background text-foreground">
       <aside
         className={cn(
           "hidden lg:block shrink-0 transition-all duration-200",
@@ -196,19 +204,19 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 border-b bg-white/90 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
-                className="lg:hidden rounded-md p-2 text-slate-600 hover:bg-slate-100"
+                className="lg:hidden rounded-md p-2 text-muted-foreground hover:bg-muted"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open menu"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <h1 className="truncate text-lg sm:text-xl font-bold text-slate-900">
+                <h1 className="truncate text-lg sm:text-xl font-bold text-foreground">
                   {title}
                 </h1>
                 {subtitle && (
@@ -218,7 +226,10 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
                 )}
               </div>
             </div>
-            {action && <div className="shrink-0">{action}</div>}
+            <div className="flex items-center gap-2 shrink-0">
+              {action}
+              <ThemeToggle compact />
+            </div>
           </div>
         </header>
 

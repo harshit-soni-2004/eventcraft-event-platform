@@ -310,7 +310,7 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
                 {draft.sections.map((sec, idx) => {
                   const isOpen = expandedId === sec.id;
                   return (
-                    <div key={sec.id} className="rounded-md border bg-white">
+                    <div key={sec.id} className="rounded-md border border-border bg-card">
                       <div className="flex items-center justify-between px-3 py-2">
                         <button
                           type="button"
@@ -372,7 +372,7 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
                       </div>
 
                       {isOpen && (
-                        <div className="border-t p-3 space-y-3 text-sm bg-slate-50/50">
+                        <div className="border-t border-border p-3 space-y-3 text-sm bg-surface-raised/50">
                           <div className="space-y-1">
                             <Label className="text-xs">Heading</Label>
                             <Input
@@ -495,8 +495,8 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="rounded-lg border overflow-hidden shadow-sm bg-white">
-            <div className="border-b bg-slate-100 px-3 py-1.5 text-xs text-muted-foreground flex items-center justify-between">
+          <div className="rounded-lg border border-border overflow-hidden shadow-sm bg-white text-slate-900">
+            <div className="border-b border-border bg-surface-raised px-3 py-1.5 text-xs text-muted-foreground flex items-center justify-between">
               <span>Live Draft Preview</span>
               <span>/event/{event.slug}</span>
             </div>
@@ -559,7 +559,7 @@ function ItemsEditor({
   return (
     <div className="space-y-2">
       {items.map((item, idx) => (
-        <div key={idx} className="rounded border bg-white p-2.5 space-y-2">
+        <div key={idx} className="rounded border border-border bg-card p-2.5 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-xs font-medium text-muted-foreground">
               Item #{idx + 1}

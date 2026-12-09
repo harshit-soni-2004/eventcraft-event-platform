@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { useTheme } from "@/context/ThemeContext";
 import { useCanRender3D } from "./useWebGLSupport";
 
 const HeroScene = lazy(() => import("./HeroScene"));
@@ -19,6 +20,7 @@ type ThreeVariant =
 
 export function LazyThreeBackground(props: ThreeVariant) {
   const canRender = useCanRender3D();
+  const { resolvedTheme } = useTheme();
   if (!canRender) {
     return null;
   }
@@ -29,7 +31,7 @@ export function LazyThreeBackground(props: ThreeVariant) {
       aria-hidden="true"
     >
       <Suspense fallback={null}>
-        {props.variant === "hero" && <HeroScene />}
+        {props.variant === "hero" && <HeroScene isDark={resolvedTheme === "dark"} />}
         {props.variant === "auth" && <AuthBackgroundScene />}
         {props.variant === "immersive" && (
           <ImmersiveBackgroundScene primaryColor={props.primaryColor} />

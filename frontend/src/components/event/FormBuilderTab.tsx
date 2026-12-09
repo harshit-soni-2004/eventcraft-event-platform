@@ -91,7 +91,7 @@ export function FormBuilderTab({ eventId }: { eventId: number }) {
   }
 
   if (isLoading) {
-    return <div className="h-64 rounded-lg bg-slate-200 animate-pulse" />;
+    return <div className="h-64 rounded-lg bg-muted animate-pulse" />;
   }
 
   if (isError) {

@@ -16,12 +16,12 @@ export function CapacityBar({ registered, max, className }: CapacityBarProps) {
         <span className="text-muted-foreground">
           {registered} {registered === 1 ? "seat" : "seats"} filled
         </span>
-        <span className="font-medium text-slate-700">
+        <span className="font-medium text-foreground">
           {hasMax ? `${registered} / ${max}` : "Unlimited"}
         </span>
       </div>
       {hasMax && (
-        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
             className={cn(
               "h-full rounded-full transition-all",
