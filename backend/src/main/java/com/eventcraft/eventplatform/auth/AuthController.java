@@ -19,15 +19,21 @@ public class AuthController {
     private final AuthService authService;
     private final JwtService jwtService;
     private final String cookieName;
+    private final boolean cookieSecure;
+    private final String cookieSameSite;
 
     public AuthController(
             AuthService authService,
             JwtService jwtService,
-            @Value("${app.jwt.cookie-name:auth_token}") String cookieName
+            @Value("${app.jwt.cookie-name:auth_token}") String cookieName,
+            @Value("${app.jwt.cookie-secure:false}") boolean cookieSecure,
+            @Value("${app.jwt.cookie-same-site:Lax}") String cookieSameSite
     ) {
         this.authService = authService;
         this.jwtService = jwtService;
         this.cookieName = cookieName;
+        this.cookieSecure = cookieSecure;
+        this.cookieSameSite = cookieSameSite;
     }
 
     @PostMapping(value = "/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -66,9 +72,10 @@ public class AuthController {
     private void setAuthCookie(HttpServletResponse response, String token, long maxAgeSeconds) {
         ResponseCookie cookie = ResponseCookie.from(cookieName, token)
                 .httpOnly(true)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(maxAgeSeconds)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
