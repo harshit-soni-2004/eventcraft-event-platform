@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { TicketsTab } from "@/components/event/TicketsTab";
+import { LandingPageBuilderTab } from "@/components/event/LandingPageBuilderTab";
 
 type WorkspaceTab = "tickets" | "landing" | "form" | "participants";
 
@@ -100,13 +101,7 @@ export function EventWorkspacePage() {
             </div>
 
             {tab === "tickets" && <TicketsTab eventId={event.id} />}
-            {tab === "landing" && (
-              <Card>
-                <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                  Landing Page Builder coming in Slice 4.
-                </CardContent>
-              </Card>
-            )}
+            {tab === "landing" && <LandingPageBuilderTab event={event} />}
             {tab === "form" && (
               <Card>
                 <CardContent className="py-10 text-center text-sm text-muted-foreground">

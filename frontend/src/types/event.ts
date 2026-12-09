@@ -62,3 +62,32 @@ export interface TicketCapacitySummary {
   overallRemaining: number | null;
   categories: TicketCategoryItem[];
 }
+
+export type SectionType =
+  | "about"
+  | "schedule"
+  | "speakers"
+  | "sponsors"
+  | "venue"
+  | "faqs"
+  | "contact";
+
+export interface LandingTheme {
+  primaryColor: string;
+  backgroundColor: string;
+  fontFamily: string;
+}
+
+export interface LandingSection {
+  id: string;
+  type: SectionType;
+  visible: boolean;
+  content: Record<string, unknown>;
+}
+
+export interface LandingPageConfig {
+  template: "modern" | "immersive" | string;
+  theme: LandingTheme;
+  sections: LandingSection[];
+  updatedAt?: string;
+}
