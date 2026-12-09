@@ -4,11 +4,15 @@ import { cn } from "@/lib/utils";
 interface AuroraBackgroundProps {
   intensity?: "hero" | "subtle";
   className?: string;
+  tintPrimary?: string;
+  tintSecondary?: string;
 }
 
 export function AuroraBackground({
   intensity = "hero",
   className,
+  tintPrimary,
+  tintSecondary,
 }: AuroraBackgroundProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
@@ -73,12 +77,15 @@ export function AuroraBackground({
   const isHero = intensity === "hero";
   const playState = paused ? "paused" : "running";
 
+  const primaryHsl = tintPrimary || "var(--primary)";
+  const secondaryHsl = tintSecondary || "var(--accent-foreground)";
+
   return (
     <div
       ref={wrapperRef}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-background",
+        "pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-background transition-colors duration-700",
         className
       )}
       style={
@@ -106,12 +113,12 @@ export function AuroraBackground({
       {/* Drifting Aurora Blobs */}
       <div
         className={cn(
-          "aurora-animate absolute -top-24 -left-24 h-[420px] w-[420px] rounded-full blur-[95px] will-change-transform",
+          "aurora-animate absolute -top-24 -left-24 h-[420px] w-[420px] rounded-full blur-[95px] will-change-transform transition-all duration-700",
           "dark:mix-blend-screen",
           isHero ? "opacity-30 dark:opacity-50" : "opacity-15 dark:opacity-25"
         )}
         style={{
-          background: "radial-gradient(circle, hsl(var(--primary) / 0.85), transparent 70%)",
+          background: `radial-gradient(circle, hsl(${primaryHsl} / 0.85), transparent 70%)`,
           animation: "aurora-drift-1 22s ease-in-out infinite alternate",
           animationPlayState: playState,
         }}
@@ -119,12 +126,12 @@ export function AuroraBackground({
 
       <div
         className={cn(
-          "aurora-animate absolute top-1/4 -right-24 h-[460px] w-[460px] rounded-full blur-[110px] will-change-transform",
+          "aurora-animate absolute top-1/4 -right-24 h-[460px] w-[460px] rounded-full blur-[110px] will-change-transform transition-all duration-700",
           "dark:mix-blend-screen",
           isHero ? "opacity-25 dark:opacity-45" : "opacity-15 dark:opacity-25"
         )}
         style={{
-          background: "radial-gradient(circle, hsl(var(--accent-foreground) / 0.75), transparent 70%)",
+          background: `radial-gradient(circle, hsl(${secondaryHsl} / 0.75), transparent 70%)`,
           animation: "aurora-drift-2 26s ease-in-out infinite alternate",
           animationPlayState: playState,
         }}

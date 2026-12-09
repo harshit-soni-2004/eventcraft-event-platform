@@ -139,3 +139,16 @@ Frontend runs on `http://localhost:5173`.
 
 - **Backend**: Build with [backend/Dockerfile](file:///c:/Users/ihars/Desktop/Workspace/eventcraft/backend/Dockerfile) and deploy to **Render** or **Railway** with a managed PostgreSQL database. Set `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `MAIL_*`, and `CLOUDINARY_*`.
 - **Frontend**: Deploy `/frontend` to **Vercel** or **Netlify** (`npm run build`, output `dist/`) with `VITE_API_BASE_URL` pointing to the deployed backend URL.
+
+## Photo Credits
+
+Drop free-license 4:5 portrait photos (`640x800`, `<80KB`) into `frontend/public/hero/` (`conference.webp`, `concert.webp`, `wedding.webp`, `tradeshow.webp`, `launch.webp`, `sports.webp`, `workshop.webp`, `meetup.webp`) and list your Unsplash/Pexels photographer credits here:
+
+- `conference.webp`: _Pending source_
+- `concert.webp`: _Pending source_
+- `wedding.webp`: _Pending source_
+- `tradeshow.webp`: _Pending source_
+- `launch.webp`: _Pending source_
+- `sports.webp`: _Pending source_
+- `workshop.webp`: _Pending source_
+- `meetup.webp`: _Pending source_

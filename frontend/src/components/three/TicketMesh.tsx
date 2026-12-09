@@ -163,6 +163,8 @@ export function createTicketTexture(
 export function TicketMesh({
   eventName,
   ticketId,
+  dateLine,
+  venueLine,
   accentHex = "#6366f1",
   opacity = 1,
   emissiveIntensity = 0.14,
@@ -171,6 +173,8 @@ export function TicketMesh({
 }: {
   eventName: string;
   ticketId: string;
+  dateLine?: string;
+  venueLine?: string;
   accentHex?: string;
   opacity?: number;
   emissiveIntensity?: number;
@@ -179,8 +183,14 @@ export function TicketMesh({
 }) {
   const geometry = useMemo(() => createNotchedTicketGeometry(), []);
   const texture = useMemo(
-    () => createTicketTexture(eventName, ticketId, { accentHex, maxAnisotropy }),
-    [eventName, ticketId, accentHex, maxAnisotropy]
+    () =>
+      createTicketTexture(eventName, ticketId, {
+        dateLine,
+        venueLine,
+        accentHex,
+        maxAnisotropy,
+      }),
+    [eventName, ticketId, dateLine, venueLine, accentHex, maxAnisotropy]
   );
 
   useEffect(() => {
