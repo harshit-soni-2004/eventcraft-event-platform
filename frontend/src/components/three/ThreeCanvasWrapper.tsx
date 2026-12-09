@@ -1,15 +1,16 @@
 import { lazy, Suspense } from "react";
 import { useRenderCapabilities } from "./useWebGLSupport";
-import { DUOTONE_SCENES } from "./duotoneScenes";
+import type { TicketPreset } from "./ticketPresets";
 
-const DuotoneHeroScene = lazy(() => import("./DuotoneHeroScene"));
+const HeroTicketScene = lazy(() => import("./HeroTicketScene"));
 const ConfirmationScene = lazy(() => import("./ConfirmationScene"));
 const ImmersiveBackgroundScene = lazy(() => import("./ImmersiveBackgroundScene"));
 
 type ThreeVariant =
   | {
-      variant: "duotoneHero";
-      sceneIndex: number;
+      variant: "heroTicket";
+      preset: TicketPreset;
+      onHoverChange: (hovered: boolean) => void;
     }
   | { variant: "immersive"; primaryColor?: string }
   | {
@@ -19,68 +20,32 @@ type ThreeVariant =
       accentColor?: string;
     };
 
-function StaticDuotoneFallback({ sceneIndex }: { sceneIndex: number }) {
-  const scene = DUOTONE_SCENES[sceneIndex];
+function StaticTicketFallback({ preset }: { preset: TicketPreset }) {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#07080C] pointer-events-none">
-      <img
-        src={scene.photo}
-        alt=""
-        className="h-full w-full object-cover grayscale contrast-125 brightness-75"
-      />
+    <div className="h-full w-full flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 mix-blend-multiply opacity-85"
-        style={{
-          background: `linear-gradient(135deg, ${scene.shadowHex} 0%, ${scene.midHex} 50%, ${scene.highlightHex} 100%)`,
-        }}
-      />
-      <div
-        className="absolute inset-0"
+        className="w-full max-w-md rounded-2xl p-6 text-white shadow-2xl border border-white/20 transition-transform duration-300 hover:[transform:perspective(800px)_rotateX(-4deg)_rotateY(8deg)]"
         style={{
           background:
-            "radial-gradient(ellipse at 60% 45%, transparent 25%, rgba(7,8,12,0.9) 92%)",
+            "linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #be185d 100%)",
         }}
-      />
-      <div
-        className="absolute inset-0 opacity-15"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(224,185,58,0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(224,185,58,0.2) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-      {/* Static SVG candlestick bars */}
-      <svg
-        viewBox="0 0 400 200"
-        className="absolute right-6 bottom-8 w-[55%] max-w-lg opacity-45"
       >
-        {Array.from({ length: 14 }, (_, i) => {
-          const x = 20 + i * 26;
-          const h = 24 + ((i * 19) % 70) + i * 3;
-          const y = 175 - h - i * 4;
-          const isGreen = i % 4 !== 2;
-          return (
-            <g key={i}>
-              <line
-                x1={x + 5}
-                y1={y - 10}
-                x2={x + 5}
-                y2={y + h + 10}
-                stroke={isGreen ? "#22C55E" : "#EF4444"}
-                strokeWidth="2"
-              />
-              <rect
-                x={x}
-                y={y}
-                width="10"
-                height={h}
-                rx="2"
-                fill={isGreen ? "#22C55E" : "#EF4444"}
-              />
-            </g>
-          );
-        })}
-      </svg>
+        <p className="text-[11px] font-bold tracking-widest uppercase text-indigo-200">
+          EVENTCRAFT
+        </p>
+        <p className="mt-2 font-display text-2xl sm:text-3xl font-extrabold">
+          {preset.title}
+        </p>
+        <p className="mt-1 text-xs text-indigo-100">
+          {preset.dateLine} &middot; {preset.venueLine}
+        </p>
+        <div className="mt-5 flex items-center justify-between border-t border-dashed border-white/30 pt-3 text-xs font-mono">
+          <span className="rounded-full bg-amber-400 px-3 py-0.5 font-sans font-bold text-slate-950">
+            FREE ENTRY · ADMIT ONE
+          </span>
+          <span>{preset.code}</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -88,14 +53,18 @@ function StaticDuotoneFallback({ sceneIndex }: { sceneIndex: number }) {
 export function LazyThreeBackground(props: ThreeVariant) {
   const { canRender, reducedMotion, isMobile } = useRenderCapabilities();
 
-  if (props.variant === "duotoneHero") {
+  if (props.variant === "heroTicket") {
     if (!canRender || reducedMotion) {
-      return <StaticDuotoneFallback sceneIndex={props.sceneIndex} />;
+      return <StaticTicketFallback preset={props.preset} />;
     }
     return (
-      <div className="h-full w-full pointer-events-none" aria-hidden="true">
-        <Suspense fallback={<StaticDuotoneFallback sceneIndex={props.sceneIndex} />}>
-          <DuotoneHeroScene sceneIndex={props.sceneIndex} isMobile={isMobile} />
+      <div className="h-full w-full" aria-hidden="true">
+        <Suspense fallback={null}>
+          <HeroTicketScene
+            preset={props.preset}
+            isMobile={isMobile}
+            onHoverChange={props.onHoverChange}
+          />
         </Suspense>
       </div>
     );
