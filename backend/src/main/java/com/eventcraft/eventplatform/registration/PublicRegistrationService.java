@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -80,6 +81,9 @@ public class PublicRegistrationService {
         if (event.getStatus() == EventStatus.CLOSED) {
             open = false;
             message = "Registration is closed";
+        } else if (event.getEventDate().isBefore(LocalDate.now())) {
+            open = false;
+            message = "This event has already ended";
         } else if (event.getRegStart() != null && now.isBefore(event.getRegStart())) {
             open = false;
             message = "Registration has not opened yet";
@@ -118,6 +122,9 @@ public class PublicRegistrationService {
 
         if (event.getStatus() != EventStatus.PUBLISHED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Registration is not open for this event");
+        }
+        if (event.getEventDate().isBefore(LocalDate.now())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Registration is closed because the event date has passed");
         }
 
         Instant now = Instant.now();

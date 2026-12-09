@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Loader2, Ticket } from "lucide-react";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import { buildDynamicRegistrationSchema } from "@/lib/dynamicFormSchema";
@@ -319,8 +319,13 @@ export function PublicEventPage() {
           <CardHeader>
             <CardTitle>Event Not Found</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            {error?.message || "This event is not published or does not exist."}
+          <CardContent className="space-y-4 text-sm text-muted-foreground">
+            <p>{error?.message || "This event is not published or does not exist."}</p>
+            <Link to="/">
+              <Button variant="outline" size="sm">
+                Back to Home
+              </Button>
+            </Link>
           </CardContent>
         </Card>
       </main>
