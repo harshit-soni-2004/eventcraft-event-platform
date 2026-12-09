@@ -3,6 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 import type { PublicRegistrationResult } from "@/types/event";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LazyThreeBackground } from "@/components/three/ThreeCanvasWrapper";
 
 export function ConfirmationPage() {
   const { slug } = useParams();
@@ -11,6 +12,7 @@ export function ConfirmationPage() {
 
   return (
     <main className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 p-4">
+      <LazyThreeBackground variant="confirmation" />
       <Card className="relative z-10 w-full max-w-md shadow-lg text-center">
         <CardHeader className="space-y-2">
           <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />

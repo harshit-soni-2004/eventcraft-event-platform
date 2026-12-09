@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarCheck2, LayoutTemplate, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Navbar } from "@/components/Navbar";
+import { LazyThreeBackground } from "@/components/three/ThreeCanvasWrapper";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -13,6 +14,7 @@ export function HomePage() {
       <Navbar />
 
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white py-20 sm:py-28">
+        <LazyThreeBackground variant="hero" />
         <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 text-center space-y-6">
           <span className="inline-block rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-200">
             No-code Event Pages &amp; Registration

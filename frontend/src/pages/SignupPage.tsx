@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { LazyThreeBackground } from "@/components/three/ThreeCanvasWrapper";
 
 const signupSchema = z.object({
   name: z.string().min(2, "Organization name is required").max(150),
@@ -66,6 +67,7 @@ export function SignupPage() {
 
   return (
     <main className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-4 py-10">
+      <LazyThreeBackground variant="auth" />
       <Card className="relative z-10 w-full max-w-lg shadow-lg">
         <CardHeader className="space-y-1 text-center">
           <Link to="/" className="mx-auto flex items-center gap-2 font-semibold text-lg text-primary">

@@ -8,6 +8,7 @@ import { apiFetch, ApiClientError } from "@/lib/api";
 import { buildDynamicRegistrationSchema } from "@/lib/dynamicFormSchema";
 import type { PublicEventData, PublicRegistrationResult } from "@/types/event";
 import { LandingRenderer } from "@/components/landing/LandingRenderer";
+import { LazyThreeBackground } from "@/components/three/ThreeCanvasWrapper";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -331,6 +332,11 @@ export function PublicEventPage() {
       event={data.event}
       config={data.landingPage}
       mode="public"
+      immersiveHeroBg={
+        data.landingPage.template === "immersive" ? (
+          <LazyThreeBackground variant="hero" />
+        ) : undefined
+      }
       registrationSlot={<RegistrationFormCard data={data} />}
     />
   );
