@@ -161,7 +161,14 @@ public class EventManagementService {
 
     private String escapeCsv(String value) {
         if (value == null) return "";
-        String escaped = value.replace("\"", "\"\"");
+        String safe = value;
+        if (!safe.isEmpty()) {
+            char first = safe.charAt(0);
+            if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+                safe = "'" + safe;
+            }
+        }
+        String escaped = safe.replace("\"", "\"\"");
         if (escaped.contains(",") || escaped.contains("\"") || escaped.contains("\n") || escaped.contains("\r")) {
             return "\"" + escaped + "\"";
         }
