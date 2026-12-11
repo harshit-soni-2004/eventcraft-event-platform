@@ -94,10 +94,21 @@ docker compose up -d
 ```
 Postgres listens on `localhost:5433` (`event_platform`).
 
-### 2. Configure Environment Variables
-Copy `backend/.env.example` and `frontend/.env.example` if you want to customize database, JWT, Mailtrap SMTP, or Cloudinary credentials.
-- In `backend/.env.example`: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `PORT`, `CORS_ALLOWED_ORIGINS`, `JWT_SECRET`, `MAIL_*`, `CLOUDINARY_*`.
-- In `frontend/.env.example`: `VITE_API_BASE_URL` (defaults to `http://localhost:8085`).
+### 2. Environment Variables
+Copy `backend/.env.example` and `frontend/.env.example` to configure local or production settings:
+
+| App | Variable | Purpose / Default |
+| :--- | :--- | :--- |
+| Backend | `PORT` | HTTP server port (`8085`) |
+| Backend | `SPRING_PROFILES_ACTIVE` | Spring profile (`dev` or `prod`) |
+| Backend | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL JDBC URL & credentials (`localhost:5433/event_platform`) |
+| Backend | `CORS_ALLOWED_ORIGINS` | Comma-separated allowed frontend origins (`http://localhost:5173`) |
+| Backend | `JWT_SECRET`, `JWT_EXPIRATION_MS` | HMAC signing secret (32+ chars) & token TTL (`86400000` ms) |
+| Backend | `JWT_COOKIE_SECURE`, `JWT_COOKIE_SAMESITE` | `httpOnly` cookie flags (`false` / `Lax` locally; `true` / `None` cross-site prod) |
+| Backend | `APP_SEED_DEMO` | Seed demo accounts on startup (`false`; set `true` to seed in prod) |
+| Backend | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM` | SMTP / Mailtrap config for `@Async` registration confirmation emails |
+| Backend | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary SDK credentials for org logo, event banner/logo, and section images |
+| Frontend | `VITE_API_BASE_URL` | Backend base URL (`http://localhost:8085`, or empty if proxied via `vercel.json`) |
 
 ### 3. Run Backend
 ```powershell
@@ -130,15 +141,28 @@ Frontend runs on `http://localhost:5173`.
 - **Per-Event Management (Module 9)**: Event stats, participant search/filter/pagination, detail drawer, RFC-4180 CSV export, publish/unpublish/close/cancel/delete actions.
 - **Three.js Layer (Module 11)**: Lazy-loaded 3D scenes on Home hero, Login/Signup, `"immersive"` template, and Confirmation page with reduced-motion & WebGL fallbacks.
 
-## Known Issues & Assumptions
+## Skipped Features
 
-- **No SSR Link-Preview Meta Tags**: Because the frontend is a client-rendered React SPA, social crawlers that do not execute JavaScript will not see per-event OpenGraph (`og:title`, `og:image`) tags on `/event/:slug`. Adding a lightweight edge/backend meta-tag proxy or migrating public pages to SSR would resolve this.
+- **Admin Panel**: Role-based `ADMIN` account seeding exists, but the dedicated admin UI/endpoints for deactivating organizations, taking down events, and viewing platform-wide totals were omitted to keep core Modules 1–9 focused and reliable.
+- **SSR Link-Preview Meta Tags**: Public event pages (`/event/:slug`) are client-rendered by React/Vite, so crawlers that do not execute JS will not see per-event OpenGraph tags.
+- **Comprehensive Backend Test Suite**: Beyond the parallel-registration concurrency test (`mvn test`), full controller/service unit test coverage was deferred in favor of end-to-end API and Playwright verification.
+
+## How Access Control and Capacity Locking Work
+
+- **Server-Side Tenant Isolation**: Every authenticated endpoint reads the organization ID strictly from the `@AuthenticationPrincipal` JWT principal—never from a path or request body. Every org-scoped service method calls `eventService.getOwnedEvent(eventId, orgId)`, which looks up the event and returns `404 Not Found` (rather than `403`, avoiding resource-existence leaks) if the event does not exist or belongs to another organization.
+- **Transactional Capacity Locking**: Public registration runs inside a single `@Transactional` method (`RegistrationService.register`) that acquires a pessimistic write lock (`SELECT ... FOR UPDATE` via `@Lock(LockModeType.PESSIMISTIC_WRITE)`) on the `Event` row before checking event status (`PUBLISHED`), event date, `regStart`/`regEnd` window, event-wide `maxRegistrations`, and category `quantity`, then inserts the `Registration` row. Concurrent requests for the last seat serialize on the database row lock so overselling cannot happen.
+
+## Assumptions & Known Issues
+
+- **Assumptions**: Registrations are always free (no payment gateway integration); one email address may register once per event (`UNIQUE (event_id, lower(email))`); attendees receive a readable registration code and QR ticket rather than multi-ticket cart checkout.
+- **No SSR Link-Preview Meta Tags**: Because the frontend is a client-rendered React SPA, social crawlers that do not execute JavaScript will not see per-event OpenGraph (`og:title`, `og:image`) tags on `/event/:slug`.
 - **Optional External Services in Local Dev**: If `CLOUDINARY_*` or `MAIL_USERNAME` are left blank locally, image uploads are skipped with a warning log and confirmation emails are logged instead of sent over SMTP.
 
 ## Deployment Notes
 
-- **Backend**: Build with [backend/Dockerfile](file:///c:/Users/ihars/Desktop/Workspace/eventcraft/backend/Dockerfile) and deploy to **Render** or **Railway** with a managed PostgreSQL database. Set `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `MAIL_*`, and `CLOUDINARY_*`.
-- **Frontend**: Deploy `/frontend` to **Vercel** or **Netlify** (`npm run build`, output `dist/`) with `VITE_API_BASE_URL` pointing to the deployed backend URL.
+- **Database (Neon)**: Create a Neon PostgreSQL 16 project and copy its pooled JDBC connection string (`jdbc:postgresql://<host>/<db>?sslmode=require`). Flyway runs migrations automatically on boot.
+- **Backend (Render or Railway)**: Build with [backend/Dockerfile](backend/Dockerfile) and set `SPRING_PROFILES_ACTIVE=prod`, `PORT`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `JWT_COOKIE_SECURE=true`, `JWT_COOKIE_SAMESITE=None` (or `Lax` if using Vercel `/api/*` rewrite), `MAIL_*`, `CLOUDINARY_*`, and optionally `APP_SEED_DEMO=true`.
+- **Frontend (Vercel)**: Deploy `/frontend` (`npm run build`, output `dist/`) with `frontend/vercel.json` (rewrites `/api/*` to your backend URL and `/*` to `/index.html`). Set `VITE_API_BASE_URL` if calling the backend directly instead of via `/api/*` rewrite.
 
 ## Photo Credits
 
