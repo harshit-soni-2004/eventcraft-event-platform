@@ -27,5 +27,6 @@ Standalone full-stack event management and free-ticket registration platform bui
 
 ## Next Steps
 
-- Deploy backend (`backend/Dockerfile`) to Render/Railway, PostgreSQL to Neon, and frontend (`frontend/vercel.json`) to Vercel.
+- Deployed frontend on Vercel: https://frontend-kohl-pi-13.vercel.app
+- Update `frontend/vercel.json` with the live Render backend URL, redeploy Vercel, and run live incognito end-to-end verification.
 - Keep commits small (`feat:`, `fix:`, `docs:`, `chore:`), verify no secrets are tracked, and push to `origin main`.

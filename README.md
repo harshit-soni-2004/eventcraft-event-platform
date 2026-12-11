@@ -2,6 +2,9 @@
 
 Full-stack multi-tenant event management and free-ticket registration platform built with **Spring Boot 3 (Java 21)**, **PostgreSQL + Flyway**, **React 18 + TypeScript + Tailwind CSS**, and **Three.js**.
 
+- **Live Frontend**: https://frontend-kohl-pi-13.vercel.app
+- **Repository**: https://github.com/harshit-soni-2004/eventcraft-event-platform
+
 ## Overview
 
 Organizations can sign up, manage their events from a central dashboard, design no-code public event landing pages with live draft preview, configure dynamic registration forms (9 field types), set free ticket tiers with capacity limits, publish at readable URLs (`/event/<slug>`), and manage/export attendees.
@@ -156,6 +159,7 @@ Frontend runs on `http://localhost:5173`.
 
 - **Assumptions**: Registrations are always free (no payment gateway integration); one email address may register once per event (`UNIQUE (event_id, lower(email))`); attendees receive a readable registration code and QR ticket rather than multi-ticket cart checkout.
 - **No SSR Link-Preview Meta Tags**: Because the frontend is a client-rendered React SPA, social crawlers that do not execute JavaScript will not see per-event OpenGraph (`og:title`, `og:image`) tags on `/event/:slug`.
+- **Free-Tier Cold Start**: On free hosting tiers (such as Render free web services and Neon scale-to-zero), the first request after an idle period can take 30–60 seconds while the server and database wake up.
 - **Optional External Services in Local Dev**: If `SUPABASE_*` or `MAIL_USERNAME` are left blank locally, image uploads are skipped with a warning log and confirmation emails are logged instead of sent over SMTP.
 
 ## Deployment Notes
