@@ -3,6 +3,7 @@
 Full-stack multi-tenant event management and free-ticket registration platform built with **Spring Boot 3 (Java 21)**, **PostgreSQL + Flyway**, **React 18 + TypeScript + Tailwind CSS**, and **Three.js**.
 
 - **Live Frontend**: https://frontend-kohl-pi-13.vercel.app
+- **Live Backend**: https://eventcraft-event-platform.onrender.com
 - **Repository**: https://github.com/harshit-soni-2004/eventcraft-event-platform
 
 ## Overview

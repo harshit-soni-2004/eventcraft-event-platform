@@ -1,0 +1,87 @@
+# Loom script (about 4 minutes)
+
+Replace anything in [brackets] with your own details. Speak slowly. About 600 spoken words fits 4 minutes.
+
+Before recording (2 min)
+- Open https://frontend-kohl-pi-13.vercel.app and https://eventcraft-event-platform.onrender.com/api/health once to wake the Render backend.
+- Use a fresh browser profile and close extra tabs.
+- Have a logo and a banner image ready on your desktop.
+- Open a second incognito window for the visitor part, and keep Mailtrap open in another tab.
+
+---
+
+## 0:00 Intro (15 sec)
+Screen: home page (https://frontend-kohl-pi-13.vercel.app).
+
+"Hi, I'm [your name]. This is EventCraft, an event management and registration platform built with Spring Boot, React, TypeScript, PostgreSQL, and Three.js. I'll walk through the full flow, from organization sign-up to exporting participants."
+
+## 0:15 Sign-up and login (25 sec)
+Screen: click Get started and fill the form with a logo.
+
+"An organization signs up with its name, email, phone, password, logo, and description. Passwords are hashed with BCrypt, and the logo is stored in Supabase Storage. After login, each organization gets its own dashboard, and the server only ever returns that organization's data."
+
+Screen: show the dashboard.
+
+"The dashboard shows total events, active events, total registrations, upcoming and past events, recent registrations, and a quick action to create an event."
+
+## 0:40 Create event (25 sec)
+Screen: click Create Event and go through the steps.
+
+"Creating an event is a step-by-step wizard: basics, date and venue, media, and organizer details. I'll add the name, category, date, times, an offline venue and contact details, and upload a banner."
+
+## 1:05 Landing page builder (55 sec)
+Screen: open the Landing Page tab.
+
+"This is the main module. The organizer builds the public page without code. I can pick a starter look or template, then add sections: About, Schedule, Speakers, Sponsors, Venue, FAQs, and Contact. I can edit content, upload images, show or hide a section, and reorder sections by dragging or using the up and down buttons."
+
+Screen: add two sections, move one, change the primary color and font.
+
+"I can change the colors and fonts, and the preview on the right uses the same renderer as the public page, so what I see is exactly what visitors get."
+
+Screen: click Full-Screen Preview.
+
+## 2:00 Form builder (30 sec)
+Screen: open the Registration Form tab.
+
+"Next, the registration form. I add fields: full name, email, phone, and a dropdown for role or year of study with custom options. There are nine field types, I can mark each as required or optional, and I can reorder them. The form is validated on both the client and the server."
+
+## 2:30 Tickets and publish (30 sec)
+Screen: open the Tickets & Capacity tab, add General and VIP/Student Pass, set a maximum, set a registration window.
+
+"Ticket categories are free but have a quantity each, plus a maximum for the event and a registration start and end date. Registrations stop automatically when seats run out or the window closes, and that's enforced on the server."
+
+Screen: click Publish and copy the public link.
+
+"Publishing gives a readable link, like /event/techfest-2027, that anyone can open without logging in."
+
+## 3:00 Register as a visitor (35 sec)
+Screen: incognito window, open the link.
+
+"Here's the visitor view. They see the landing page, the remaining seats per category, and the form. I'll pick a ticket and fill it in. Required fields and email format are checked before submit."
+
+Screen: submit, show the confirmation page, then flip to Mailtrap.
+
+"I get a confirmation page with a unique registration ID and 3D ticket, I can download the ticket with a QR code or add it to my calendar, and the confirmation email arrives in my Mailtrap sandbox inbox."
+
+## 3:35 Participants and export (30 sec)
+Screen: back in the organizer dashboard, open Participants & Actions.
+
+"Back in the dashboard, the event shows registrations per category and seats remaining. The participant list can be searched by name, email, or phone, and filtered by ticket category and date. I can open a participant's full details and export everything to CSV."
+
+Screen: click Export CSV, open the file briefly.
+
+"The organizer can also edit the event, close registrations, unpublish, cancel, or delete."
+
+## 4:05 Wrap-up (20 sec)
+Screen: back to the home page or the README.
+
+"A few technical points. Access control is enforced on the server, so one organization can't see another's events, and I tested that. Seat capacity is checked inside a database transaction with a pessimistic lock, so parallel registrations can't oversell. Skipped: the admin panel and SSR meta tags on public pages. It's deployed on Render, Neon, and Vercel, and the code and README are on GitHub. Thanks for watching."
+
+---
+
+Tips
+- Stay under 5 minutes. If you run long, cut the landing-page edits, not the flow.
+- Pre-fill text you'd otherwise type slowly, or paste it.
+- Don't apologize on camera. If something fails, finish the sentence and redo the take, since Loom lets you trim.
+- Say "Hi, I'm [your name]" clearly once at the start.
+- Set the video to unlisted or "anyone with the link" and open the link in incognito to confirm it plays before you submit.
