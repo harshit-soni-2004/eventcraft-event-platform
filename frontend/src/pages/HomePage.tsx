@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AuroraBackground } from "@/components/ui/AuroraBackground";
-import { MosaicBackground } from "@/components/home/MosaicBackground";
 import { LazyThreeBackground } from "@/components/three/ThreeCanvasWrapper";
 import { TICKET_PRESETS } from "@/components/three/ticketPresets";
 
@@ -18,7 +17,6 @@ export function HomePage() {
   const [scrolled, setScrolled] = useState(false);
   const [presetIdx, setPresetIdx] = useState(0);
   const [ticketHovered, setTicketHovered] = useState(false);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -39,13 +37,6 @@ export function HomePage() {
     return () => clearInterval(id);
   }, [ticketHovered]);
 
-  function handleHeroMouseMove(e: React.MouseEvent<HTMLElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    setMouseOffset({ x: nx, y: ny });
-  }
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
@@ -54,14 +45,17 @@ export function HomePage() {
           className={cn(
             "fixed top-0 left-0 right-0 z-40 transition-all duration-200",
             scrolled
-              ? "border-b border-border/80 bg-background/85 backdrop-blur-md shadow-sm"
-              : "bg-transparent"
+              ? "border-b border-border/80 bg-background/85 text-foreground backdrop-blur-md shadow-sm"
+              : "bg-transparent text-white"
           )}
         >
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
             <Link
               to="/"
-              className="flex items-center gap-2 font-display font-bold text-lg text-foreground"
+              className={cn(
+                "flex items-center gap-2 font-display font-bold text-lg",
+                scrolled ? "text-foreground" : "text-white"
+              )}
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 via-rose-500 to-violet-600 text-white">
                 <CalendarDays className="h-4 w-4" />
@@ -69,14 +63,28 @@ export function HomePage() {
               <span>EventCraft</span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-              <a href="#features" className="hover:text-primary transition-colors">
+            <nav
+              className={cn(
+                "hidden md:flex items-center gap-6 text-sm font-medium",
+                scrolled ? "text-muted-foreground" : "text-slate-300"
+              )}
+            >
+              <a
+                href="#features"
+                className={cn("transition-colors", scrolled ? "hover:text-primary" : "hover:text-white")}
+              >
                 Features
               </a>
-              <a href="#how-it-works" className="hover:text-primary transition-colors">
+              <a
+                href="#how-it-works"
+                className={cn("transition-colors", scrolled ? "hover:text-primary" : "hover:text-white")}
+              >
                 How it works
               </a>
-              <a href="#faq" className="hover:text-primary transition-colors">
+              <a
+                href="#faq"
+                className={cn("transition-colors", scrolled ? "hover:text-primary" : "hover:text-white")}
+              >
                 FAQ
               </a>
             </nav>
@@ -90,7 +98,11 @@ export function HomePage() {
               ) : (
                 <>
                   <Link to="/login">
-                    <Button variant="ghost" size="sm">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={!scrolled ? "text-slate-100 hover:bg-white/10 hover:text-white" : undefined}
+                    >
                       Log in
                     </Button>
                   </Link>
@@ -103,26 +115,44 @@ export function HomePage() {
           </div>
         </header>
 
-        {/* Hero Section: 3D Ticket over Dimmed Event Photo Mosaic */}
-        <section
-          onMouseMove={handleHeroMouseMove}
-          className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24"
-        >
+        {/* Hero Section: 3D Ticket over Calm Dark Navy Gradient & Faint Grid */}
+        <section className="relative isolate overflow-hidden bg-[#0B1020] text-white pt-28 pb-16 sm:pt-32 sm:pb-24">
           <AuroraBackground
             intensity="hero"
-            tintPrimary="14 100% 62%"
-            tintSecondary="332 82% 50%"
+            tintPrimary="239 84% 67%"
+            tintSecondary="330 81% 60%"
           />
 
-          <MosaicBackground mouseOffset={mouseOffset} />
+          {/* Soft warm indigo-to-magenta radial glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10"
+            style={{
+              background:
+                "radial-gradient(60% 55% at 72% 45%, rgba(99, 102, 241, 0.22) 0%, rgba(236, 72, 153, 0.12) 45%, transparent 78%)",
+            }}
+          />
+
+          {/* Faint architectural grid masked softly at edges */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 opacity-70"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px)",
+              backgroundSize: "48px 48px",
+              maskImage: "radial-gradient(ellipse 85% 75% at 55% 45%, #000 35%, transparent 100%)",
+              WebkitMaskImage: "radial-gradient(ellipse 85% 75% at 55% 45%, #000 35%, transparent 100%)",
+            }}
+          />
 
           <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
-              <span className="inline-block rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs font-medium text-orange-600 dark:text-orange-300">
+              <span className="inline-block rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3.5 py-1 text-xs font-medium text-indigo-200">
                 No-code Event Pages &amp; Registration
               </span>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-foreground">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
                 Launch{" "}
                 <span className="bg-gradient-to-r from-orange-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">
                   unforgettable
@@ -130,7 +160,7 @@ export function HomePage() {
                 events in minutes.
               </h1>
 
-              <p className="mx-auto lg:mx-0 max-w-xl text-base sm:text-lg text-muted-foreground">
+              <p className="mx-auto lg:mx-0 max-w-xl text-base sm:text-lg text-slate-300">
                 Design custom landing pages, build dynamic registration forms,
                 enforce free ticket capacity, and manage attendees from one unified
                 workspace.
@@ -144,14 +174,18 @@ export function HomePage() {
                   </Button>
                 </Link>
                 <a href="#features">
-                  <Button size="lg" variant="outline">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+                  >
                     Explore Features
                   </Button>
                 </a>
               </div>
 
-              <p className="inline-flex items-center justify-center lg:justify-start gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="h-4 w-4 text-emerald-500" />
+              <p className="inline-flex items-center justify-center lg:justify-start gap-2 text-xs text-slate-300">
+                <ShieldCheck className="h-4 w-4 text-emerald-400" />
                 Free for organizers. No payment gateway needed.
               </p>
             </div>

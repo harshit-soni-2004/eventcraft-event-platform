@@ -142,13 +142,4 @@ Frontend runs on `http://localhost:5173`.
 
 ## Photo Credits
 
-> **TODO**: Replace the temporary reference images in `frontend/public/hero/` with licensed Unsplash/Pexels photos and list photographer credits here before public deployment.
-
-- `launch-orange.webp`
-- `wedding-lanterns.webp`
-- `decor-lanterns.webp`
-- `party-discoball.webp`
-- `concert-confetti.webp`
-- `dj-sunset.webp`
-- `dj-blue.webp`
-- `dj-turntables.webp`
+No third-party photos are used.

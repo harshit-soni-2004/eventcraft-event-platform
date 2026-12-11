@@ -6,8 +6,8 @@ const SLIDES = [
   {
     title: "Concerts & nightlife at scale",
     subtitle: "Publish sleek event pages and manage free-entry passes without friction.",
-    primaryPhoto: "/hero/dj-blue.webp",
-    secondaryPhoto: "/hero/dj-turntables.webp",
+    primaryGradient: "from-indigo-600/80 via-violet-700/70 to-slate-950",
+    secondaryGradient: "from-fuchsia-600/70 via-purple-800/70 to-slate-950",
     primaryTag: "Live DJ Set",
     primaryTitle: "Midnight Boiler Room",
     primaryMeta: "412 / 500 Passes Claimed",
@@ -16,8 +16,8 @@ const SLIDES = [
   {
     title: "Weddings & private gatherings",
     subtitle: "Curate beautiful guest-list pages with custom RSVP fields and QR passes.",
-    primaryPhoto: "/hero/wedding-lanterns.webp",
-    secondaryPhoto: "/hero/party-discoball.webp",
+    primaryGradient: "from-amber-500/75 via-rose-600/70 to-slate-950",
+    secondaryGradient: "from-rose-500/70 via-fuchsia-800/70 to-slate-950",
     primaryTag: "Celebration",
     primaryTitle: "Aarav & Meera Reception",
     primaryMeta: "180 Guests Confirmed",
@@ -26,8 +26,8 @@ const SLIDES = [
   {
     title: "Workshops, talks & meetups",
     subtitle: "Launch registration forms in minutes and export attendee CSVs in one click.",
-    primaryPhoto: "/hero/launch-orange.webp",
-    secondaryPhoto: "/hero/decor-lanterns.webp",
+    primaryGradient: "from-sky-500/75 via-indigo-700/70 to-slate-950",
+    secondaryGradient: "from-emerald-500/65 via-teal-800/70 to-slate-950",
     primaryTag: "Community",
     primaryTitle: "Founders & Builders Summit",
     primaryMeta: "Free Admission · 3 Tiers",
@@ -83,13 +83,19 @@ export function OnboardingHero() {
           key={slide}
           className="hero-animate relative mx-auto max-w-[420px] [animation:hero-slide-in_0.45s_ease-out]"
         >
-          {/* Main Photo Card */}
+          {/* Main Gradient Card */}
           <div className="hero-animate relative w-[78%] overflow-hidden rounded-2xl border border-white/20 bg-slate-900 shadow-2xl [animation:glass-float_7s_ease-in-out_infinite]">
-            <img
-              src={current.primaryPhoto}
-              alt={current.primaryTitle}
-              className="h-64 w-full object-cover"
-            />
+            <div className={cn("h-64 w-full bg-gradient-to-br relative", current.primaryGradient)}>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 opacity-30"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
+                  backgroundSize: "24px 24px",
+                }}
+              />
+            </div>
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
             <div className="absolute bottom-3.5 left-4 right-4 space-y-1">
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-950">
@@ -106,13 +112,9 @@ export function OnboardingHero() {
             </div>
           </div>
 
-          {/* Secondary Overlapping Photo Card */}
+          {/* Secondary Overlapping Gradient Card */}
           <div className="hero-animate absolute -bottom-4 right-0 w-[48%] overflow-hidden rounded-2xl border border-white/25 bg-slate-900 shadow-2xl [animation:hero-float-reverse_6s_ease-in-out_infinite]">
-            <img
-              src={current.secondaryPhoto}
-              alt=""
-              className="h-36 w-full object-cover"
-            />
+            <div className={cn("h-36 w-full bg-gradient-to-br", current.secondaryGradient)} />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
             <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center gap-1 text-[10px] font-medium text-white/90">
               <MapPin className="h-3 w-3 text-amber-400 shrink-0" />
