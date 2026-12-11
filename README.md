@@ -136,7 +136,7 @@ Frontend runs on `http://localhost:5173`.
 
 ## Features Completed (Core Modules 1–9 + 3D Layer)
 
-- **Auth (Module 1)**: Org signup (with optional Cloudinary logo), login, logout, `/me`, BCrypt, `httpOnly` JWT cookie, active & role checks.
+- **Auth (Module 1)**: Org signup (with optional Supabase Storage logo), login, logout, `/me`, BCrypt, `httpOnly` JWT cookie, active & role checks.
 - **Dashboard & Event Wizard (Modules 2–3)**: Org stats, upcoming/past events, 10 most recent registrations, 5-step creation wizard, unique slug generation.
 - **Ticket Categories & Capacity (Module 6)**: CRUD tiers, `maxRegistrations` consistency check, registration window, remaining seat calculations.
 - **Landing Page Builder (Module 4)**: Theme & template controls, 7 section types (`about`, `schedule`, `speakers`, `sponsors`, `venue`, `faqs`, `contact`), reorder/toggle/edit/image-upload, live preview & full-screen preview via shared `<LandingRenderer />`.
