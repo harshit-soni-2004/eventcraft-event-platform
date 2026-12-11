@@ -1,4 +1,4 @@
-You are helping me build EventCraft, a standalone full-stack Event Management & Registration Platform. I have about 2 days. A smaller app that works end to end beats a large app that breaks. I must be able to explain and modify every line live in an interview, so keep code simple, readable and consistently structured.
+You are helping me build EventCraft, a standalone full-stack Event Management & Registration Platform. Keep the code simple, readable, and consistently structured, preferring a smaller app that works reliably end to end.
 
 ## Product
 Organizations sign up, create events, build a public landing page per event (no code), define a dynamic registration form, set free ticket categories with capacity, publish at a readable URL (/event/techfest-2027), collect registrations, and manage them from a dashboard. Registrations are free, no payments.
