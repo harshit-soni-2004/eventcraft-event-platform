@@ -1,7 +1,7 @@
 package com.eventcraft.eventplatform.landingpage;
 
 import com.eventcraft.eventplatform.common.api.ApiException;
-import com.eventcraft.eventplatform.common.service.CloudinaryService;
+import com.eventcraft.eventplatform.common.service.SupabaseStorageService;
 import com.eventcraft.eventplatform.event.Event;
 import com.eventcraft.eventplatform.event.EventService;
 import org.springframework.http.HttpStatus;
@@ -22,16 +22,16 @@ public class LandingPageService {
 
     private final LandingPageRepository landingPageRepository;
     private final EventService eventService;
-    private final CloudinaryService cloudinaryService;
+    private final SupabaseStorageService storageService;
 
     public LandingPageService(
             LandingPageRepository landingPageRepository,
             EventService eventService,
-            CloudinaryService cloudinaryService
+            SupabaseStorageService storageService
     ) {
         this.landingPageRepository = landingPageRepository;
         this.eventService = eventService;
-        this.cloudinaryService = cloudinaryService;
+        this.storageService = storageService;
     }
 
     @Transactional
@@ -94,7 +94,7 @@ public class LandingPageService {
 
     public String uploadSectionImage(Long orgId, Long eventId, MultipartFile file) {
         eventService.getOwnedEvent(eventId, orgId);
-        return cloudinaryService.uploadImage(file, "landing-pages");
+        return storageService.uploadImage(file, "landing-pages");
     }
 
     private LandingPage createDefault(Event event) {

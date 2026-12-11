@@ -1,7 +1,7 @@
 package com.eventcraft.eventplatform.auth;
 
 import com.eventcraft.eventplatform.common.api.ApiException;
-import com.eventcraft.eventplatform.common.service.CloudinaryService;
+import com.eventcraft.eventplatform.common.service.SupabaseStorageService;
 import com.eventcraft.eventplatform.organization.Organization;
 import com.eventcraft.eventplatform.organization.OrganizationDto;
 import com.eventcraft.eventplatform.organization.OrganizationRepository;
@@ -20,18 +20,18 @@ public class AuthService {
     private final OrganizationRepository organizationRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final CloudinaryService cloudinaryService;
+    private final SupabaseStorageService storageService;
 
     public AuthService(
             OrganizationRepository organizationRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            CloudinaryService cloudinaryService
+            SupabaseStorageService storageService
     ) {
         this.organizationRepository = organizationRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.cloudinaryService = cloudinaryService;
+        this.storageService = storageService;
     }
 
     public record AuthResult(OrganizationDto organization, String token) {}
@@ -57,7 +57,7 @@ public class AuthService {
         org.setRole(Role.ORG);
 
         if (logo != null && !logo.isEmpty()) {
-            org.setLogoUrl(cloudinaryService.uploadImage(logo, "logos"));
+            org.setLogoUrl(storageService.uploadImage(logo, "logos"));
         }
 
         Organization saved = organizationRepository.save(org);

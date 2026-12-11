@@ -107,7 +107,7 @@ Copy `backend/.env.example` and `frontend/.env.example` to configure local or pr
 | Backend | `JWT_COOKIE_SECURE`, `JWT_COOKIE_SAMESITE` | `httpOnly` cookie flags (`false` / `Lax` locally; `true` / `None` cross-site prod) |
 | Backend | `APP_SEED_DEMO` | Seed demo accounts on startup (`false`; set `true` to seed in prod) |
 | Backend | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM` | SMTP / Mailtrap config for `@Async` registration confirmation emails |
-| Backend | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary SDK credentials for org logo, event banner/logo, and section images |
+| Backend | `SUPABASE_URL`, `SUPABASE_BUCKET`, `SUPABASE_SERVICE_KEY` | Supabase Storage REST API config for org logo, event banner/logo, and section images |
 | Frontend | `VITE_API_BASE_URL` | Backend base URL (`http://localhost:8085`, or empty if proxied via `vercel.json`) |
 
 ### 3. Run Backend
@@ -156,7 +156,7 @@ Frontend runs on `http://localhost:5173`.
 
 - **Assumptions**: Registrations are always free (no payment gateway integration); one email address may register once per event (`UNIQUE (event_id, lower(email))`); attendees receive a readable registration code and QR ticket rather than multi-ticket cart checkout.
 - **No SSR Link-Preview Meta Tags**: Because the frontend is a client-rendered React SPA, social crawlers that do not execute JavaScript will not see per-event OpenGraph (`og:title`, `og:image`) tags on `/event/:slug`.
-- **Optional External Services in Local Dev**: If `CLOUDINARY_*` or `MAIL_USERNAME` are left blank locally, image uploads are skipped with a warning log and confirmation emails are logged instead of sent over SMTP.
+- **Optional External Services in Local Dev**: If `SUPABASE_*` or `MAIL_USERNAME` are left blank locally, image uploads are skipped with a warning log and confirmation emails are logged instead of sent over SMTP.
 
 ## Deployment Notes
 
@@ -164,7 +164,7 @@ Frontend runs on `http://localhost:5173`.
    - Create a Neon PostgreSQL 16 project and copy the pooled JDBC URL (`jdbc:postgresql://<host>/<db>?sslmode=require`), username, and password. Flyway runs all migrations automatically on startup.
 2. **Backend (Render or Railway)**:
    - Create a Web Service from `/backend` using [backend/Dockerfile](backend/Dockerfile) (multi-stage Maven build -> Eclipse Temurin 21 JRE).
-   - Set environment variables: `SPRING_PROFILES_ACTIVE=prod`, `PORT=8080` (or platform-assigned `PORT`), `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (32+ chars), `CORS_ALLOWED_ORIGINS` (your Vercel URL), `JWT_COOKIE_SECURE=true`, `JWT_COOKIE_SAMESITE=Lax` (if using Vercel `/api/*` proxy) or `None` (if calling cross-origin), `MAIL_*`, `CLOUDINARY_*`, and optionally `APP_SEED_DEMO=true`.
+   - Set environment variables: `SPRING_PROFILES_ACTIVE=prod`, `PORT=8080` (or platform-assigned `PORT`), `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (32+ chars), `CORS_ALLOWED_ORIGINS` (your Vercel URL), `JWT_COOKIE_SECURE=true`, `JWT_COOKIE_SAMESITE=Lax` (if using Vercel `/api/*` proxy) or `None` (if calling cross-origin), `MAIL_*`, `SUPABASE_*`, and optionally `APP_SEED_DEMO=true`.
    - Verify health at `GET https://<backend-url>/api/health`.
 3. **Frontend (Vercel)**:
    - Update the `/api/:path*` destination in [frontend/vercel.json](frontend/vercel.json) to point to your deployed backend URL (same-origin `/api/*` proxy avoids third-party cookie restrictions).

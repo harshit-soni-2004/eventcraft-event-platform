@@ -1,7 +1,7 @@
 package com.eventcraft.eventplatform.event;
 
 import com.eventcraft.eventplatform.common.api.ApiException;
-import com.eventcraft.eventplatform.common.service.CloudinaryService;
+import com.eventcraft.eventplatform.common.service.SupabaseStorageService;
 import com.eventcraft.eventplatform.organization.Organization;
 import com.eventcraft.eventplatform.organization.OrganizationRepository;
 import com.eventcraft.eventplatform.registration.RegistrationRepository;
@@ -18,18 +18,18 @@ public class EventService {
     private final EventRepository eventRepository;
     private final OrganizationRepository organizationRepository;
     private final RegistrationRepository registrationRepository;
-    private final CloudinaryService cloudinaryService;
+    private final SupabaseStorageService storageService;
 
     public EventService(
             EventRepository eventRepository,
             OrganizationRepository organizationRepository,
             RegistrationRepository registrationRepository,
-            CloudinaryService cloudinaryService
+            SupabaseStorageService storageService
     ) {
         this.eventRepository = eventRepository;
         this.organizationRepository = organizationRepository;
         this.registrationRepository = registrationRepository;
-        this.cloudinaryService = cloudinaryService;
+        this.storageService = storageService;
     }
 
     public Event getOwnedEvent(Long eventId, Long orgId) {
@@ -67,10 +67,10 @@ public class EventService {
         event.setStatus(EventStatus.DRAFT);
 
         if (banner != null && !banner.isEmpty()) {
-            event.setBannerUrl(cloudinaryService.uploadImage(banner, "banners"));
+            event.setBannerUrl(storageService.uploadImage(banner, "banners"));
         }
         if (logo != null && !logo.isEmpty()) {
-            event.setLogoUrl(cloudinaryService.uploadImage(logo, "event-logos"));
+            event.setLogoUrl(storageService.uploadImage(logo, "event-logos"));
         }
 
         Event saved = eventRepository.save(event);
@@ -89,10 +89,10 @@ public class EventService {
         applyRequest(event, req);
 
         if (banner != null && !banner.isEmpty()) {
-            event.setBannerUrl(cloudinaryService.uploadImage(banner, "banners"));
+            event.setBannerUrl(storageService.uploadImage(banner, "banners"));
         }
         if (logo != null && !logo.isEmpty()) {
-            event.setLogoUrl(cloudinaryService.uploadImage(logo, "event-logos"));
+            event.setLogoUrl(storageService.uploadImage(logo, "event-logos"));
         }
 
         Event saved = eventRepository.save(event);
