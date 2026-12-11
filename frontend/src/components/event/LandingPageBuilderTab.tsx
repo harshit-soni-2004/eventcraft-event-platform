@@ -348,7 +348,7 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setFullScreen(true)}>
             <Maximize2 className="mr-1.5 h-4 w-4" />
             Full-Screen Preview
@@ -369,13 +369,13 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-5 min-w-0 space-y-4">
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Starter Looks &amp; Theme</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {STARTER_LOOKS.map((look) => (
                   <button
                     key={look.name}
@@ -474,9 +474,9 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
               <CardTitle className="text-base">Sections (drag or arrows to reorder)</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex gap-2">
+              <div className="flex gap-2 min-w-0">
                 <select
-                  className="flex h-9 flex-1 rounded-md border border-input bg-background px-2 text-sm"
+                  className="flex h-9 flex-1 min-w-0 rounded-md border border-input bg-background px-2 text-sm"
                   value={newSectionType}
                   onChange={(e) => setNewSectionType(e.target.value as SectionType)}
                 >
@@ -646,7 +646,7 @@ export function LandingPageBuilderTab({ event }: { event: EventItem }) {
           </Card>
         </div>
 
-        <div className="lg:col-span-7 space-y-3">
+        <div className="lg:col-span-7 min-w-0 space-y-3">
           <div className="rounded-lg border border-border overflow-hidden shadow-sm bg-surface-raised">
             <div className="border-b border-border bg-card px-3 py-2 text-xs text-muted-foreground flex items-center justify-between">
               <span>Live Draft Preview</span>

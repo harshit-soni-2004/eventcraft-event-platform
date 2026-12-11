@@ -145,8 +145,8 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div className="relative sm:col-span-2">
+          <div className="grid gap-3 md:grid-cols-12">
+            <div className="relative md:col-span-4 min-w-0">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 className="pl-9"
@@ -160,7 +160,7 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
             </div>
 
             <select
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm md:col-span-3 min-w-0"
               value={ticketCategoryId}
               onChange={(e) => {
                 setTicketCategoryId(e.target.value);
@@ -175,10 +175,11 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
               ))}
             </select>
 
-            <div className="flex gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:col-span-5 min-w-0">
               <Input
                 type="date"
                 title="From date"
+                className="min-w-0 w-full"
                 value={fromDate}
                 onChange={(e) => {
                   setFromDate(e.target.value);
@@ -188,6 +189,7 @@ export function ParticipantsTab({ event }: { event: EventItem }) {
               <Input
                 type="date"
                 title="To date"
+                className="min-w-0 w-full"
                 value={toDate}
                 onChange={(e) => {
                   setToDate(e.target.value);
