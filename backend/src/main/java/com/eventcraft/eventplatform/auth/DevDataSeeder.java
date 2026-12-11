@@ -3,25 +3,38 @@ package com.eventcraft.eventplatform.auth;
 import com.eventcraft.eventplatform.organization.Organization;
 import com.eventcraft.eventplatform.organization.OrganizationRepository;
 import com.eventcraft.eventplatform.organization.Role;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Profile;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("dev")
 public class DevDataSeeder implements CommandLineRunner {
 
     private final OrganizationRepository organizationRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
+    private final boolean seedDemo;
 
-    public DevDataSeeder(OrganizationRepository organizationRepository, PasswordEncoder passwordEncoder) {
+    public DevDataSeeder(
+            OrganizationRepository organizationRepository,
+            PasswordEncoder passwordEncoder,
+            Environment environment,
+            @Value("${app.seed-demo:false}") boolean seedDemo
+    ) {
         this.organizationRepository = organizationRepository;
         this.passwordEncoder = passwordEncoder;
+        this.environment = environment;
+        this.seedDemo = seedDemo;
     }
 
     @Override
     public void run(String... args) {
+        if (!seedDemo && !environment.acceptsProfiles(Profiles.of("dev"))) {
+            return;
+        }
         seedIfMissing(
                 "Acme Events",
                 "org@eventcraft.dev",

@@ -160,9 +160,15 @@ Frontend runs on `http://localhost:5173`.
 
 ## Deployment Notes
 
-- **Database (Neon)**: Create a Neon PostgreSQL 16 project and copy its pooled JDBC connection string (`jdbc:postgresql://<host>/<db>?sslmode=require`). Flyway runs migrations automatically on boot.
-- **Backend (Render or Railway)**: Build with [backend/Dockerfile](backend/Dockerfile) and set `SPRING_PROFILES_ACTIVE=prod`, `PORT`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `JWT_COOKIE_SECURE=true`, `JWT_COOKIE_SAMESITE=None` (or `Lax` if using Vercel `/api/*` rewrite), `MAIL_*`, `CLOUDINARY_*`, and optionally `APP_SEED_DEMO=true`.
-- **Frontend (Vercel)**: Deploy `/frontend` (`npm run build`, output `dist/`) with `frontend/vercel.json` (rewrites `/api/*` to your backend URL and `/*` to `/index.html`). Set `VITE_API_BASE_URL` if calling the backend directly instead of via `/api/*` rewrite.
+1. **PostgreSQL (Neon)**:
+   - Create a Neon PostgreSQL 16 project and copy the pooled JDBC URL (`jdbc:postgresql://<host>/<db>?sslmode=require`), username, and password. Flyway runs all migrations automatically on startup.
+2. **Backend (Render or Railway)**:
+   - Create a Web Service from `/backend` using [backend/Dockerfile](backend/Dockerfile) (multi-stage Maven build -> Eclipse Temurin 21 JRE).
+   - Set environment variables: `SPRING_PROFILES_ACTIVE=prod`, `PORT=8080` (or platform-assigned `PORT`), `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (32+ chars), `CORS_ALLOWED_ORIGINS` (your Vercel URL), `JWT_COOKIE_SECURE=true`, `JWT_COOKIE_SAMESITE=Lax` (if using Vercel `/api/*` proxy) or `None` (if calling cross-origin), `MAIL_*`, `CLOUDINARY_*`, and optionally `APP_SEED_DEMO=true`.
+   - Verify health at `GET https://<backend-url>/api/health`.
+3. **Frontend (Vercel)**:
+   - Update the `/api/:path*` destination in [frontend/vercel.json](frontend/vercel.json) to point to your deployed backend URL (same-origin `/api/*` proxy avoids third-party cookie restrictions).
+   - Import the repo in Vercel with Root Directory `frontend`, Build Command `npm run build`, Output Directory `dist`. Leave `VITE_API_BASE_URL` empty when using the `vercel.json` proxy, or set it to your backend URL for direct CORS requests.
 
 ## Photo Credits
 
