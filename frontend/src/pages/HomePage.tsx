@@ -6,7 +6,6 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { LazyThreeBackground } from "@/components/three/ThreeCanvasWrapper";
 import { TICKET_PRESETS } from "@/components/three/ticketPresets";
 
@@ -117,12 +116,6 @@ export function HomePage() {
 
         {/* Hero Section: 3D Ticket over Calm Dark Navy Gradient & Faint Grid */}
         <section className="relative isolate overflow-hidden bg-[#0B1020] text-white pt-28 pb-16 sm:pt-32 sm:pb-24">
-          <AuroraBackground
-            intensity="hero"
-            tintPrimary="239 84% 67%"
-            tintSecondary="330 81% 60%"
-          />
-
           {/* Soft warm indigo-to-magenta radial glow */}
           <div
             aria-hidden="true"
